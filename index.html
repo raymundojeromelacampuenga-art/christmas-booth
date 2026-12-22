@@ -52,6 +52,7 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            overflow-x: clip;
             font-size: 13px;
             line-height: 1.45;
             -webkit-font-smoothing: antialiased;
@@ -321,14 +322,21 @@
 
         /* --- MAIN WORKSPACE --- */
         main {
-            display: grid;
-            grid-template-columns: 328px minmax(0, 1fr) 316px;
+            display: flex;
+            flex-direction: column;
             gap: 1.25rem;
             padding: 1.25rem 1.5rem 1.75rem;
             max-width: 1560px;
             width: 100%;
             margin: 0 auto;
             flex: 1;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 328px minmax(0, 1fr) 316px;
+            gap: 1.25rem;
+            width: 100%;
             align-items: start;
         }
 
@@ -893,7 +901,11 @@
 
         #demoCanvas {
             display: none;
-            transform: none;
+            transform: scaleX(-1);
+        }
+
+        #demoCanvas.no-mirror {
+            transform: scaleX(1);
         }
 
         #arCanvas {
@@ -995,7 +1007,7 @@
 
         .prop-controls {
             position: absolute;
-            top: -30px;
+            bottom: -30px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
@@ -1008,6 +1020,18 @@
             pointer-events: none;
             transition: opacity 0.14s ease;
             white-space: nowrap;
+            z-index: 5;
+        }
+
+        .prop-item.ctrl-top .prop-controls {
+            bottom: auto;
+            top: -30px;
+        }
+
+        .prop-item.selected {
+            outline: 1.5px dashed rgba(255, 255, 255, 0.72);
+            outline-offset: 2px;
+            border-radius: 6px;
         }
 
         .prop-item:hover .prop-controls,
@@ -1262,20 +1286,19 @@
             background-color: var(--bg-inset);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 1.15rem 0.85rem;
+            padding: 1rem 0.85rem;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 360px;
+            min-height: 280px;
         }
 
         .strip-wrapper {
             background: #FFFFFF;
             padding: 5px;
             border-radius: 4px;
-            max-width: 190px;
-            width: 100%;
-            aspect-ratio: 1/3;
+            width: fit-content;
+            max-width: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -1283,10 +1306,6 @@
             box-shadow: var(--shadow-paper);
             position: relative;
             transition: transform 0.2s ease;
-        }
-
-        .strip-wrapper.story-wide {
-            max-width: 220px;
         }
 
         .strip-wrapper.shot-pop {
@@ -1299,8 +1318,10 @@
         }
 
         #stripCanvas {
-            max-width: 100%;
-            max-height: 100%;
+            max-width: 240px;
+            max-height: 410px;
+            width: auto;
+            height: auto;
             display: block;
             border-radius: 2px;
         }
@@ -1327,7 +1348,7 @@
 
         /* --- BOTTOM EVENT REEL --- */
         .gallery-section {
-            grid-column: 1 / -1;
+            width: 100%;
             background: var(--bg-surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-panel);
@@ -1569,23 +1590,32 @@
 
         /* RESPONSIVE */
         @media (max-width: 1180px) {
-            main {
+            .workspace-grid {
                 grid-template-columns: 310px minmax(0, 1fr);
+            }
+            .column.sticky-col {
+                position: static;
             }
             .preview-col {
                 grid-column: 1 / -1;
-                position: static !important;
             }
             .nav-links { display: none; }
+        }
+
+        @media (min-width: 1181px) and (max-height: 680px) {
+            .column.sticky-col {
+                position: static;
+            }
         }
 
         @media (max-width: 820px) {
             header { padding: 0 1rem; }
             main {
-                grid-template-columns: 1fr;
                 padding: 0.9rem 1rem;
             }
-            .column.sticky-col { position: static; }
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
             .event-chip { display: none; }
             .slot-editor-layout { grid-template-columns: 1fr; }
         }
@@ -1628,6 +1658,7 @@
 
     <!-- MAIN 3-PANE STUDIO WORKSPACE -->
     <main>
+        <div class="workspace-grid">
         <!-- LEFT PANE: INSPECTOR -->
         <section class="column" id="studioColumn">
             <div class="col-header">
@@ -1661,7 +1692,7 @@
                             <button type="button" class="file-btn" onclick="event.stopPropagation(); document.getElementById('fileInput').click();">Choose File</button>
                             <button type="button" class="file-btn-ghost" onclick="event.stopPropagation(); downloadSampleTemplate();">Sample PNG</button>
                         </div>
-                        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
+                        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" onclick="event.stopPropagation()">
                     </div>
 
                     <div class="saved-templates-box" id="savedTemplatesBox">
@@ -1889,7 +1920,7 @@
                 </div>
 
                 <div class="strip-stage">
-                    <div class="strip-wrapper story-wide" id="stripWrapper">
+                    <div class="strip-wrapper" id="stripWrapper">
                         <canvas id="stripCanvas" width="1080" height="1920"></canvas>
                         <div class="strip-placeholder" id="stripPlaceholder" style="display:none;">
                             Start a session to generate your photo strip.
@@ -1918,6 +1949,7 @@
                 </div>
             </div>
         </section>
+        </div>
 
         <!-- BOTTOM FILMSTRIP REEL -->
         <section class="gallery-section" id="gallerySection">
@@ -2000,7 +2032,7 @@
         <div class="modal-body" style="align-items:center; width:340px;">
             <div class="field-group" style="width:100%;">
                 <label class="field-label" for="qrUrlInput">Portal or Gallery URL</label>
-                <input type="text" class="text-input" id="qrUrlInput" oninput="updateQRPreview()">
+                <input type="text" class="text-input" id="qrUrlInput" oninput="scheduleQRPreview()">
             </div>
             <div style="width:230px; height:230px; border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; padding:10px; background:var(--bg-subtle);">
                 <img id="qrImage" alt="Event QR Code" style="max-width:100%; max-height:100%; display:none; border-radius:4px;">
@@ -2076,6 +2108,7 @@
 
         let currentStream = null;
         let selectedDeviceId = '';
+        let cameraRequestId = 0;
         let isDemoMode = false;
         let demoRafId = null;
         let mirrorEnabled = true;
@@ -2102,8 +2135,10 @@
         let faceLandmarkerFailed = false;
         let latestFaces = [];
         let smoothedFaces = [];
+        let noFaceFrames = 0;
         let arRafId = null;
         let lastVideoTime = -1;
+        let qrDebounceTimer = null;
 
         let audioCtx = null;
 
@@ -2159,6 +2194,9 @@
             Object.entries(map).forEach(([key, [btnId, paneId]]) => {
                 $(btnId).classList.toggle('active', key === tab);
                 $(paneId).classList.toggle('active', key === tab);
+            });
+            document.querySelectorAll('.nav-link').forEach(a => {
+                a.classList.toggle('active', a.dataset.nav === tab);
             });
         }
 
@@ -2414,16 +2452,18 @@
             phase: Math.random() * Math.PI * 2
         }));
 
-        function drawLiveAtmosphereFx(ctx, w, h, tick) {
+        function drawLiveAtmosphereFx(ctx, w, h, tick, advance = true) {
             if (activeFx.has('snow')) {
                 ctx.save();
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
                 snowParticles.forEach(p => {
-                    p.y += p.vy;
-                    p.x += p.vx + Math.sin(tick * 0.02 + p.phase) * 0.0008;
-                    if (p.y > 1.03) { p.y = -0.03; p.x = Math.random(); }
-                    if (p.x < -0.02) p.x = 1.02;
-                    if (p.x > 1.02) p.x = -0.02;
+                    if (advance) {
+                        p.y += p.vy;
+                        p.x += p.vx + Math.sin(tick * 0.02 + p.phase) * 0.0008;
+                        if (p.y > 1.03) { p.y = -0.03; p.x = Math.random(); }
+                        if (p.x < -0.02) p.x = 1.02;
+                        if (p.x > 1.02) p.x = -0.02;
+                    }
                     ctx.beginPath();
                     ctx.arc(p.x * w, p.y * h, p.r * (w / 640), 0, Math.PI * 2);
                     ctx.fill();
@@ -2434,7 +2474,7 @@
             if (activeFx.has('sparkles')) {
                 ctx.save();
                 sparkleParticles.forEach(s => {
-                    s.phase += s.speed;
+                    if (advance) s.phase += s.speed;
                     const alpha = Math.max(0, Math.sin(s.phase));
                     if (alpha < 0.08) return;
                     const sx = s.x * w;
@@ -2507,14 +2547,18 @@
 
         function toggleArTracking(enabled) {
             arTrackEnabled = enabled;
-            if (enabled && !isDemoMode && !faceLandmarker && !faceLandmarkerFailed) {
+            if (!enabled) {
+                latestFaces = [];
+                smoothedFaces = [];
+                noFaceFrames = 0;
+            } else if (!isDemoMode && activeProps.size > 0 && !faceLandmarker && !faceLandmarkerFailed) {
                 initFaceLandmarker();
             }
             syncActivePropsDisplay();
         }
 
         function shouldUseManualProps() {
-            return !arTrackEnabled || isDemoMode || faceLandmarkerFailed || !faceLandmarker || latestFaces.length === 0;
+            return !arTrackEnabled || isDemoMode || faceLandmarkerFailed;
         }
 
         function syncActivePropsDisplay() {
@@ -2528,11 +2572,13 @@
             } else if (faceLandmarkerLoading) {
                 statusEl.textContent = 'Loading AR face tracker…';
             } else if (faceLandmarkerFailed) {
-                statusEl.textContent = 'AR offline — manual drag/resize active';
+                statusEl.textContent = 'AR unavailable — manual drag/resize active';
             } else if (faceLandmarker && latestFaces.length > 0) {
                 statusEl.textContent = `Tracking ${latestFaces.length} face${latestFaces.length > 1 ? 's' : ''} live`;
+            } else if (activeProps.size > 0) {
+                statusEl.textContent = 'Looking for a face… (turn off AR for manual)';
             } else {
-                statusEl.textContent = 'Ready — locks hats & glasses to faces';
+                statusEl.textContent = 'Aligns hats and glasses automatically';
             }
 
             if (!manual) {
@@ -2553,16 +2599,24 @@
             });
         }
 
+        function updateManualPropControlsPlacement(el) {
+            const topPct = parseFloat(el.style.top) || 0;
+            el.classList.toggle('ctrl-top', topPct > 68);
+        }
+
         function createManualPropElement(propId) {
             const def = PROP_DEFS[propId];
             if (!def) return;
             const el = document.createElement('div');
-            el.className = 'prop-item';
+            el.className = 'prop-item selected';
             el.dataset.prop = propId;
             el.dataset.rot = '0';
             el.style.left = def.manual.x + '%';
             el.style.top = def.manual.y + '%';
             el.style.width = def.manual.w + '%';
+            updateManualPropControlsPlacement(el);
+
+            propsOverlay.querySelectorAll('.prop-item').forEach(p => p.classList.remove('selected'));
 
             const img = document.createElement('img');
             img.src = propImages[propId]?.src || '';
@@ -2591,6 +2645,7 @@
 
             el.addEventListener('pointerdown', e => {
                 e.preventDefault();
+                e.stopPropagation();
                 propsOverlay.querySelectorAll('.prop-item').forEach(p => p.classList.remove('selected'));
                 el.classList.add('selected');
                 el.setPointerCapture(e.pointerId);
@@ -2602,8 +2657,11 @@
                 const onMove = mv => {
                     const lw = propsOverlay.clientWidth || 1;
                     const lh = propsOverlay.clientHeight || 1;
-                    el.style.left = ((origL + mv.clientX - startX) / lw * 100) + '%';
-                    el.style.top = ((origT + mv.clientY - startY) / lh * 100) + '%';
+                    const leftPct = Math.max(-12, Math.min(88, (origL + mv.clientX - startX) / lw * 100));
+                    const topPct = Math.max(-6, Math.min(88, (origT + mv.clientY - startY) / lh * 100));
+                    el.style.left = leftPct + '%';
+                    el.style.top = topPct + '%';
+                    updateManualPropControlsPlacement(el);
                 };
                 const onUp = () => {
                     el.removeEventListener('pointermove', onMove);
@@ -2665,8 +2723,9 @@
 
         function syncArCanvasSize() {
             const rect = $('cameraViewport').getBoundingClientRect();
-            const w = Math.max(320, Math.round(rect.width));
-            const h = Math.max(240, Math.round(rect.height));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(320, Math.round(rect.width * dpr));
+            const h = Math.max(240, Math.round(rect.height * dpr));
             if (arCanvas.width !== w || arCanvas.height !== h) {
                 arCanvas.width = w;
                 arCanvas.height = h;
@@ -2687,6 +2746,7 @@
             if (!smoothedFaces.length || !activeProps.size) return;
 
             smoothedFaces.forEach(face => {
+                if (!face || face.length < 455) return;
                 const pLeftEye = mapVideoPointToCanvas(face[33], vw, vh, cw, ch, isMirrored);
                 const pRightEye = mapVideoPointToCanvas(face[263], vw, vh, cw, ch, isMirrored);
                 const pForehead = mapVideoPointToCanvas(face[10], vw, vh, cw, ch, isMirrored);
@@ -2729,34 +2789,52 @@
             const ctx = arCanvas.getContext('2d');
             ctx.clearRect(0, 0, arCanvas.width, arCanvas.height);
 
-            if (arTrackEnabled && !isDemoMode && faceLandmarker && video.readyState >= 2 && video.videoWidth > 0) {
+            if (activeProps.size === 0) {
+                if (latestFaces.length > 0 || smoothedFaces.length > 0) {
+                    latestFaces = [];
+                    smoothedFaces = [];
+                    noFaceFrames = 0;
+                    syncActivePropsDisplay();
+                }
+            } else if (arTrackEnabled && !isDemoMode && faceLandmarker && video.readyState >= 2 && video.videoWidth > 0) {
                 if (video.currentTime !== lastVideoTime) {
                     lastVideoTime = video.currentTime;
                     try {
                         const res = faceLandmarker.detectForVideo(video, performance.now());
                         const hadFaces = latestFaces.length;
-                        latestFaces = res.faceLandmarks || [];
-                        if (latestFaces.length !== smoothedFaces.length) {
-                            smoothedFaces = latestFaces.map(f => f.map(pt => ({ x: pt.x, y: pt.y })));
-                        } else {
-                            for (let i = 0; i < latestFaces.length; i++) {
-                                for (let j = 0; j < latestFaces[i].length; j++) {
-                                    smoothedFaces[i][j].x += (latestFaces[i][j].x - smoothedFaces[i][j].x) * 0.45;
-                                    smoothedFaces[i][j].y += (latestFaces[i][j].y - smoothedFaces[i][j].y) * 0.45;
+                        const detected = res.faceLandmarks || [];
+                        if (detected.length > 0) {
+                            noFaceFrames = 0;
+                            latestFaces = detected;
+                            if (latestFaces.length !== smoothedFaces.length) {
+                                smoothedFaces = latestFaces.map(f => f.map(pt => ({ x: pt.x, y: pt.y })));
+                            } else {
+                                for (let i = 0; i < latestFaces.length; i++) {
+                                    for (let j = 0; j < latestFaces[i].length; j++) {
+                                        smoothedFaces[i][j].x += (latestFaces[i][j].x - smoothedFaces[i][j].x) * 0.45;
+                                        smoothedFaces[i][j].y += (latestFaces[i][j].y - smoothedFaces[i][j].y) * 0.45;
+                                    }
                                 }
                             }
+                            if (hadFaces !== latestFaces.length) syncActivePropsDisplay();
+                        } else {
+                            noFaceFrames++;
+                            if (noFaceFrames > 8 && (latestFaces.length > 0 || smoothedFaces.length > 0)) {
+                                latestFaces = [];
+                                smoothedFaces = [];
+                                syncActivePropsDisplay();
+                            }
                         }
-                        if ((hadFaces === 0) !== (latestFaces.length === 0)) syncActivePropsDisplay();
                     } catch {}
                 }
 
-                if (!shouldUseManualProps()) {
+                if (!shouldUseManualProps() && smoothedFaces.length > 0) {
                     drawTrackedPropsOnContext(ctx, arCanvas.width, arCanvas.height, video.videoWidth, video.videoHeight, mirrorEnabled);
                 }
             }
 
             if (activeFx.size > 0) {
-                drawLiveAtmosphereFx(ctx, arCanvas.width, arCanvas.height, arTick);
+                drawLiveAtmosphereFx(ctx, arCanvas.width, arCanvas.height, arTick, true);
             }
 
             arRafId = requestAnimationFrame(arAnimationLoop);
@@ -2775,10 +2853,17 @@
 
         function stopCameraStream() {
             if (currentStream) {
-                currentStream.getTracks().forEach(t => t.stop());
+                currentStream.getTracks().forEach(t => {
+                    t.onended = null;
+                    t.stop();
+                });
                 currentStream = null;
             }
             video.srcObject = null;
+            latestFaces = [];
+            smoothedFaces = [];
+            noFaceFrames = 0;
+            lastVideoTime = -1;
         }
 
         function isPermissionDeniedError(err) {
@@ -2808,6 +2893,7 @@
         }
 
         async function startCamera(deviceId = '', { isAutoStart = false } = {}) {
+            const reqId = ++cameraRequestId;
             disableDemoMode(false);
             camErrorOverlay.style.display = 'none';
             setCameraStatus('live', 'Connecting…');
@@ -2822,6 +2908,7 @@
             if (isAutoStart && navigator.permissions && navigator.permissions.query) {
                 try {
                     const perm = await navigator.permissions.query({ name: 'camera' });
+                    if (reqId !== cameraRequestId) return;
                     if (perm.state === 'denied') {
                         enableDemoMode(true);
                         return;
@@ -2845,11 +2932,41 @@
             for (const constraints of attempts) {
                 try {
                     stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    if (reqId !== cameraRequestId) {
+                        stream.getTracks().forEach(t => t.stop());
+                        return;
+                    }
                     break;
                 } catch (err) {
                     lastErr = err;
                     if (isPermissionDeniedError(err)) break;
                 }
+            }
+
+            // Fallback: try any other enumerated camera if the default device failed (e.g., broken virtual cam)
+            if (!stream && !deviceId && !isPermissionDeniedError(lastErr) && navigator.mediaDevices.enumerateDevices) {
+                try {
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    const cams = devices.filter(d => d.kind === 'videoinput' && d.deviceId);
+                    for (const cam of cams) {
+                        try {
+                            stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: cam.deviceId } }, audio: false });
+                            if (reqId !== cameraRequestId) {
+                                stream.getTracks().forEach(t => t.stop());
+                                return;
+                            }
+                            selectedDeviceId = cam.deviceId;
+                            break;
+                        } catch (err) {
+                            lastErr = err;
+                        }
+                    }
+                } catch {}
+            }
+
+            if (reqId !== cameraRequestId) {
+                if (stream) stream.getTracks().forEach(t => t.stop());
+                return;
             }
 
             if (!stream) {
@@ -2878,10 +2995,18 @@
             try { await video.play(); } catch {}
 
             const track = stream.getVideoTracks()[0];
-            if (track && track.getSettings && track.getSettings().deviceId) {
-                selectedDeviceId = track.getSettings().deviceId;
+            if (track) {
+                if (track.getSettings && track.getSettings().deviceId) {
+                    selectedDeviceId = track.getSettings().deviceId;
+                }
+                track.onended = () => {
+                    if (currentStream === stream && !isDemoMode) {
+                        showCameraError('Camera stream disconnected. Reconnect your webcam, click Retry Camera, or use Demo Mode.');
+                    }
+                };
             }
             refreshCameras(false);
+            syncArCanvasSize();
             syncActivePropsDisplay();
             if (arTrackEnabled && activeProps.size > 0 && !faceLandmarker && !faceLandmarkerFailed) {
                 initFaceLandmarker();
@@ -2896,11 +3021,20 @@
         }
 
         function switchCamera(deviceId) {
+            if (isCapturing) {
+                showToast('Finish or cancel the current photo session before switching cameras.', 'info');
+                $('cameraSelect').value = selectedDeviceId;
+                return;
+            }
             selectedDeviceId = deviceId;
             startCamera(deviceId, { isAutoStart: false });
         }
 
         function toggleDemoMode() {
+            if (isCapturing) {
+                showToast('Finish or cancel the current photo session before switching mode.', 'info');
+                return;
+            }
             if (isDemoMode) {
                 startCamera(selectedDeviceId, { isAutoStart: false });
             } else {
@@ -2909,11 +3043,13 @@
         }
 
         function enableDemoMode(silentFallback = false) {
+            cameraRequestId++;
             stopCameraStream();
             isDemoMode = true;
             camErrorOverlay.style.display = 'none';
             video.style.display = 'none';
             demoCanvas.style.display = 'block';
+            demoCanvas.classList.toggle('no-mirror', !mirrorEnabled);
             $('liveTag').textContent = 'DEMO';
             $('liveTag').classList.add('demo');
             $('btnToggleDemo').textContent = 'Use Webcam';
@@ -3063,6 +3199,7 @@
             mirrorEnabled = !!on;
             $('mirrorToggle').checked = mirrorEnabled;
             video.classList.toggle('no-mirror', !mirrorEnabled);
+            demoCanvas.classList.toggle('no-mirror', !mirrorEnabled);
             $('btnMirrorQuick').textContent = `Mirror: ${mirrorEnabled ? 'On' : 'Off'}`;
         }
 
@@ -3075,6 +3212,7 @@
             const eventName = $('eventTitleInput').value.trim() || 'Holiday 2026';
             $('headerEventName').textContent = eventName;
             isCurrentStripSaved = false;
+            persistTemplateChoice();
             generatePhotoStrip();
         }
 
@@ -3133,9 +3271,9 @@
                     const v = clamp255((lum - 128) * 1.24 + 130);
                     r = g = b = v;
                 } else if (currentFilter === 'glam') {
-                    r = clamp255((r - 128) * 1.05 + 140);
-                    g = clamp255((g - 128) * 1.05 + 138);
-                    b = clamp255((b - 128) * 1.05 + 140);
+                    r = clamp255(((r - lum) * 1.08 + lum - 128) * 1.05 + 140);
+                    g = clamp255(((g - lum) * 1.08 + lum - 128) * 1.05 + 138);
+                    b = clamp255(((b - lum) * 1.08 + lum - 128) * 1.05 + 140);
                 }
 
                 d[i] = r; d[i + 1] = g; d[i + 2] = b;
@@ -3218,13 +3356,19 @@
                     img.onerror = () => resolve(null);
                     img.src = item.dataUrl;
                 })));
-
-                customTemplates = loaded.filter(Boolean);
+                customTemplates = loaded.filter(Boolean).sort((a, b) => b.id.localeCompare(a.id));
                 renderSavedTemplatesList();
 
-                // Restore previous selection if saved
+                // Restore previous selection & branding if saved
                 try {
                     const prefs = JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY) || '{}');
+                    if (prefs.eventTitle) {
+                        $('eventTitleInput').value = prefs.eventTitle;
+                        $('headerEventName').textContent = prefs.eventTitle;
+                    }
+                    if (prefs.caption) {
+                        $('captionInput').value = prefs.caption;
+                    }
                     if (prefs.selectedTemplate === 'custom' && prefs.activeCustomTemplateId) {
                         const found = customTemplates.find(t => t.id === prefs.activeCustomTemplateId);
                         if (found) {
@@ -3243,7 +3387,9 @@
             try {
                 localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
                     selectedTemplate,
-                    activeCustomTemplateId
+                    activeCustomTemplateId,
+                    eventTitle: $('eventTitleInput').value.trim() || 'Holiday 2026',
+                    caption: $('captionInput').value.trim() || 'MERRY CHRISTMAS'
                 }));
             } catch {}
         }
@@ -3326,20 +3472,7 @@
                 return { mode: 'overlay', slots: transparentSlots };
             }
 
-            // Pass 2: Canva placeholder frames (light sky blue + white cloud + lime/olive hills)
-            const isCanvaSkyOrHill = p => {
-                const i = p * 4;
-                const r = data[i], g = data[i + 1], b = data[i + 2];
-                // Sky blue (e.g., #BCE8FF .. #E2F6FF)
-                const isSky = b > 205 && g > 195 && r > 155 && (b - r) > 12;
-                // Olive / lime hills (e.g., #7FA800, #B7DA62, #9DC43B)
-                const isHill = g > 115 && (g - b) > 45 && r > 70 && r < 225 && b < 135;
-                // Bright cloud inside sky
-                const isCloud = r > 246 && g > 246 && b > 246;
-                return isSky || isHill || isCloud;
-            };
-
-            // Better Canva frame mask: detect sky & hill components, then include enclosed clouds
+            // Pass 2: Canva placeholder frames (sky blue + olive/lime hills)
             const isCanvaStrict = p => {
                 const i = p * 4;
                 const r = data[i], g = data[i + 1], b = data[i + 2];
@@ -3403,19 +3536,41 @@
             }
             const reader = new FileReader();
             reader.onload = ev => {
-                const img = new Image();
-                img.onload = async () => {
-                    const detected = detectTemplateSlots(img);
+                const rawImg = new Image();
+                rawImg.onload = async () => {
+                    // Cap oversized templates (>2400px) so mobile/desktop canvas stays fast & safe
+                    let finalImg = rawImg;
+                    let finalDataUrl = ev.target.result;
+                    const maxDim = 2400;
+                    const rw = rawImg.naturalWidth || rawImg.width;
+                    const rh = rawImg.naturalHeight || rawImg.height;
+                    if (Math.max(rw, rh) > maxDim) {
+                        const scale = maxDim / Math.max(rw, rh);
+                        const rc = document.createElement('canvas');
+                        rc.width = Math.round(rw * scale);
+                        rc.height = Math.round(rh * scale);
+                        rc.getContext('2d').drawImage(rawImg, 0, 0, rc.width, rc.height);
+                        const isPng = file.type === 'image/png';
+                        finalDataUrl = rc.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.92);
+                        finalImg = await new Promise(res => {
+                            const i = new Image();
+                            i.onload = () => res(i);
+                            i.onerror = () => res(rawImg);
+                            i.src = finalDataUrl;
+                        });
+                    }
+
+                    const detected = detectTemplateSlots(finalImg);
                     const cleanName = file.name.replace(/\.[^/.]+$/, '').slice(0, 42) || 'Custom Template';
                     const tpl = {
                         id: 'tpl_' + Date.now(),
                         name: cleanName,
-                        dataUrl: ev.target.result,
-                        width: img.naturalWidth || img.width,
-                        height: img.naturalHeight || img.height,
+                        dataUrl: finalDataUrl,
+                        width: finalImg.naturalWidth || finalImg.width,
+                        height: finalImg.naturalHeight || finalImg.height,
                         mode: detected.mode,
                         slots: detected.slots,
-                        img
+                        img: finalImg
                     };
                     customTemplates.unshift(tpl);
                     await saveCustomTemplateToDB(tpl);
@@ -3429,8 +3584,8 @@
                         showToast(`Registered "${cleanName}" (${tpl.slots.length} slot${tpl.slots.length > 1 ? 's' : ''} detected).`);
                     }
                 };
-                img.onerror = () => showToast('Could not read that image file.', 'error');
-                img.src = ev.target.result;
+                rawImg.onerror = () => showToast('Could not read that image file.', 'error');
+                rawImg.src = ev.target.result;
             };
             reader.readAsDataURL(file);
             fileInput.value = '';
@@ -3503,6 +3658,10 @@
         }
 
         async function deleteCustomTemplate(id) {
+            if (isCapturing) {
+                showToast('Wait for the capture session to finish before deleting templates.', 'info');
+                return;
+            }
             customTemplates = customTemplates.filter(t => t.id !== id);
             await deleteCustomTemplateFromDB(id);
             if (activeCustomTemplateId === id) {
@@ -3553,9 +3712,9 @@
                 }
                 ctx.fillStyle = '#F7DC79';
                 ctx.textAlign = 'center';
-                ctx.font = '700 40px Cinzel, serif';
+                ctx.font = '700 40px "Cormorant Garamond", Georgia, serif';
                 ctx.fillText('MERRY CHRISTMAS', bx + 300, 1685);
-                ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '600 22px "Inter", sans-serif';
                 ctx.fillText('HOLIDAY 2026', bx + 300, 1732);
             }
 
@@ -3588,6 +3747,10 @@
         };
 
         function openSlotEditor(tplId = activeCustomTemplateId) {
+            if (isCapturing) {
+                showToast('Wait for the capture session to finish before editing slots.', 'info');
+                return;
+            }
             const tpl = customTemplates.find(t => t.id === tplId);
             if (!tpl) { showToast('Upload and select a custom template first.', 'info'); return; }
 
@@ -3633,14 +3796,17 @@
                 ctx.strokeRect(x, y, w, h);
 
                 ctx.fillStyle = '#FFFFFF';
-                ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '600 12px "Inter", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(`SHOT ${(idx % 4) + 1}`, x + w / 2, y + h / 2);
 
-                // Bottom-right resize handle
-                ctx.fillStyle = isSel ? '#B82A30' : '#163627';
-                ctx.fillRect(x + w - 10, y + h - 10, 10, 10);
+                // Crisp bottom-right resize handle
+                ctx.fillStyle = isSel ? '#BE2E34' : '#183628';
+                ctx.fillRect(x + w - 12, y + h - 12, 12, 12);
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(x + w - 12, y + h - 12, 12, 12);
                 ctx.restore();
             });
             $('seSlotCount').textContent = String(slotEditorState.slots.length);
@@ -3648,41 +3814,44 @@
 
         function setupSlotEditorPointerEvents() {
             const cvs = $('slotEditorCanvas');
-            const toImgCoords = e => {
+            const hitTestSlot = e => {
                 const r = cvs.getBoundingClientRect();
-                return {
-                    x: (e.clientX - r.left) * (slotEditorState.width / r.width),
-                    y: (e.clientY - r.top) * (slotEditorState.height / r.height)
-                };
-            };
-
-            cvs.addEventListener('pointerdown', e => {
-                const pt = toImgCoords(e);
-                const handleTol = slotEditorState.width * 0.045;
-                let foundIdx = -1;
-                let mode = null;
+                const scaleX = slotEditorState.width / (r.width || 1);
+                const scaleY = slotEditorState.height / (r.height || 1);
+                const pt = { x: (e.clientX - r.left) * scaleX, y: (e.clientY - r.top) * scaleY };
+                // Consistent 18px visual touch/mouse target regardless of strip dimensions
+                const tolX = 18 * scaleX;
+                const tolY = 18 * scaleY;
 
                 for (let i = slotEditorState.slots.length - 1; i >= 0; i--) {
                     const s = slotEditorState.slots[i];
-                    if (Math.abs(pt.x - (s.x + s.w)) < handleTol && Math.abs(pt.y - (s.y + s.h)) < handleTol) {
-                        foundIdx = i; mode = 'resize'; break;
+                    if (Math.abs(pt.x - (s.x + s.w)) <= tolX && Math.abs(pt.y - (s.y + s.h)) <= tolY) {
+                        return { pt, idx: i, mode: 'resize' };
                     }
                     if (pt.x >= s.x && pt.x <= s.x + s.w && pt.y >= s.y && pt.y <= s.y + s.h) {
-                        foundIdx = i; mode = 'move'; break;
+                        return { pt, idx: i, mode: 'move' };
                     }
                 }
+                return { pt, idx: -1, mode: null };
+            };
 
-                slotEditorState.selectedIdx = foundIdx;
-                slotEditorState.dragMode = mode;
-                slotEditorState.dragStart = pt;
-                slotEditorState.origSlot = foundIdx >= 0 ? { ...slotEditorState.slots[foundIdx] } : null;
-                if (foundIdx >= 0) cvs.setPointerCapture(e.pointerId);
+            cvs.addEventListener('pointerdown', e => {
+                const hit = hitTestSlot(e);
+                slotEditorState.selectedIdx = hit.idx;
+                slotEditorState.dragMode = hit.mode;
+                slotEditorState.dragStart = hit.pt;
+                slotEditorState.origSlot = hit.idx >= 0 ? { ...slotEditorState.slots[hit.idx] } : null;
+                if (hit.idx >= 0) cvs.setPointerCapture(e.pointerId);
                 drawSlotEditor();
             });
 
             cvs.addEventListener('pointermove', e => {
-                if (!slotEditorState.dragMode || slotEditorState.selectedIdx < 0) return;
-                const pt = toImgCoords(e);
+                const hit = hitTestSlot(e);
+                if (!slotEditorState.dragMode || slotEditorState.selectedIdx < 0) {
+                    cvs.style.cursor = hit.mode === 'resize' ? 'nwse-resize' : (hit.mode === 'move' ? 'move' : 'default');
+                    return;
+                }
+                const pt = hit.pt;
                 const dx = pt.x - slotEditorState.dragStart.x;
                 const dy = pt.y - slotEditorState.dragStart.y;
                 const s = slotEditorState.slots[slotEditorState.selectedIdx];
@@ -3755,6 +3924,10 @@
         async function saveSlotEditorChanges() {
             const tpl = customTemplates.find(t => t.id === slotEditorState.tplId);
             if (!tpl) return;
+            if (!slotEditorState.slots.length) {
+                showToast('Add at least 1 photo slot before saving.', 'error');
+                return;
+            }
             tpl.name = $('seTemplateName').value.trim() || tpl.name;
             tpl.mode = $('seRenderMode').value;
             tpl.slots = slotEditorState.slots
@@ -3792,7 +3965,7 @@
             const src = isDemoMode ? demoCanvas : video;
 
             ctx.save();
-            if (!isDemoMode && mirrorEnabled) {
+            if (mirrorEnabled) {
                 ctx.translate(c.width, 0);
                 ctx.scale(-1, 1);
             }
@@ -3804,9 +3977,9 @@
 
             // Bake AR tracked or Manual wearable SVG props
             if (activeProps.size > 0) {
-                if (!shouldUseManualProps() && !isDemoMode) {
+                if (!shouldUseManualProps() && !isDemoMode && smoothedFaces.length > 0) {
                     drawTrackedPropsOnContext(ctx, c.width, c.height, video.videoWidth, video.videoHeight, mirrorEnabled);
-                } else {
+                } else if (shouldUseManualProps()) {
                     const lw = propsOverlay.clientWidth || 1;
                     const lh = propsOverlay.clientHeight || 1;
                     const kx = c.width / lw;
@@ -3814,11 +3987,11 @@
                     propsOverlay.querySelectorAll('.prop-item').forEach(el => {
                         const propId = el.dataset.prop;
                         const img = propImages[propId];
-                        if (!img || !img.complete || !img.naturalWidth) return;
-                        const wPx = el.clientWidth * kx;
+                        if (!img || !img.complete || !img.naturalWidth || !el.offsetWidth) return;
+                        const wPx = el.offsetWidth * kx;
                         const hPx = wPx * (img.naturalHeight / img.naturalWidth);
-                        const cx = (el.offsetLeft + el.clientWidth / 2) * kx;
-                        const cy = (el.offsetTop + el.clientHeight / 2) * ky;
+                        const cx = (el.offsetLeft + el.offsetWidth / 2) * kx;
+                        const cy = (el.offsetTop + el.offsetHeight / 2) * ky;
                         const rot = (parseFloat(el.dataset.rot) || 0) * Math.PI / 180;
                         ctx.save();
                         ctx.translate(cx, cy);
@@ -3829,9 +4002,9 @@
                 }
             }
 
-            // Bake live Snow / Sparkles FX
+            // Bake live Snow / Sparkles FX without advancing animation phase
             if (activeFx.size > 0) {
-                drawLiveAtmosphereFx(ctx, c.width, c.height, arTick);
+                drawLiveAtmosphereFx(ctx, c.width, c.height, arTick, false);
             }
 
             return c;
@@ -4350,10 +4523,8 @@
                 ctx.fillText(eventName.toUpperCase(), W / 2, 1718);
             }
 
-            // Update preview wrapper aspect ratio, dimensions & status pill
+            // Update preview dimensions & status pill (canvas CSS preserves exact ratio)
             const wrapper = $('stripWrapper');
-            wrapper.style.aspectRatio = `${W} / ${H}`;
-            wrapper.classList.toggle('story-wide', (W / H) > 0.44);
             $('stripMetaLabel').textContent = `${W} × ${H}`;
             stripCanvas.style.display = 'block';
             stripPlaceholder.style.display = 'none';
@@ -4415,10 +4586,20 @@
             const iframe = document.createElement('iframe');
             iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
             document.body.appendChild(iframe);
+            const cleanup = () => {
+                if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+            };
             const doc = iframe.contentWindow.document;
             doc.open();
-            doc.write(`<!DOCTYPE html><html><head><style>@page{margin:0}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}img{max-width:100%;max-height:100vh}</style></head><body><img src="${dataUrl}" onload="window.focus();window.print();setTimeout(()=>parent.document.body.removeChild(frameElement),500)"></body></html>`);
+            doc.write(`<!DOCTYPE html><html><head><style>@page{margin:0}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}img{max-width:100%;max-height:100vh}</style></head><body><img src="${dataUrl}"></body></html>`);
             doc.close();
+            const img = doc.querySelector('img');
+            img.onload = () => {
+                iframe.contentWindow.onafterprint = cleanup;
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+                setTimeout(cleanup, 60000);
+            };
         }
 
         function printStrip() {
@@ -4511,7 +4692,15 @@
 
         function saveToGallery() {
             if (capturedPhotos.length < 4 || isCapturing || isCurrentStripSaved) return;
-            const dataUrl = stripCanvas.toDataURL('image/jpeg', 0.88);
+            // Composite onto a white backdrop so transparent PNG margins never turn black in JPEG
+            const tmp = document.createElement('canvas');
+            tmp.width = stripCanvas.width;
+            tmp.height = stripCanvas.height;
+            const tctx = tmp.getContext('2d');
+            tctx.fillStyle = '#FFFFFF';
+            tctx.fillRect(0, 0, tmp.width, tmp.height);
+            tctx.drawImage(stripCanvas, 0, 0);
+            const dataUrl = tmp.toDataURL('image/jpeg', 0.88);
             savedStrips.unshift({ id: Date.now().toString(), dataUrl });
             persistGallery();
             renderGallery();
@@ -4558,6 +4747,11 @@
             $('qrModal').showModal();
         }
 
+        function scheduleQRPreview() {
+            clearTimeout(qrDebounceTimer);
+            qrDebounceTimer = setTimeout(updateQRPreview, 350);
+        }
+
         function updateQRPreview() {
             const url = $('qrUrlInput').value.trim();
             const img = $('qrImage');
@@ -4582,8 +4776,9 @@
             input.select();
             input.setSelectionRange(0, 99999);
             try {
-                document.execCommand('copy');
-                showToast('Event link copied to clipboard!');
+                const ok = document.execCommand('copy');
+                if (ok) showToast('Event link copied to clipboard!');
+                else showToast('Select and copy the link manually.', 'info');
             } catch {
                 showToast('Select and copy the link manually.', 'info');
             }
@@ -4614,14 +4809,40 @@
         ['dragenter', 'dragover'].forEach(evt => {
             dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('dragover'); });
         });
-        ['dragleave', 'drop'].forEach(evt => {
-            dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+        dropZone.addEventListener('dragleave', e => {
+            e.preventDefault();
+            if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('dragover');
         });
         dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
             if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]);
         });
         fileInput.addEventListener('change', e => {
             if (e.target.files && e.target.files[0]) handleFileUpload(e.target.files[0]);
+        });
+
+        // Deselect manual prop controls when clicking empty viewfinder area
+        $('cameraViewport').addEventListener('pointerdown', e => {
+            if (!e.target.closest('.prop-item')) {
+                propsOverlay.querySelectorAll('.prop-item.selected').forEach(p => p.classList.remove('selected'));
+            }
+        });
+
+        // Allow closing any modal by clicking its backdrop
+        ['slotEditorModal', 'qrModal', 'shareModal', 'lightboxModal'].forEach(id => {
+            const dlg = $(id);
+            if (!dlg) return;
+            dlg.addEventListener('click', e => {
+                if (e.target === dlg) dlg.close();
+            });
+        });
+
+        // Escape cancels an active capture session cleanly
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && isCapturing && !document.querySelector('dialog[open]')) {
+                cancelSessionFlag = true;
+            }
         });
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -4633,6 +4854,9 @@
             updateHudChip();
             await loadCustomTemplatesFromDB();
             generatePhotoStrip();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => generatePhotoStrip());
+            }
             window.addEventListener('resize', syncArCanvasSize);
             arRafId = requestAnimationFrame(arAnimationLoop);
             startCamera(selectedDeviceId, { isAutoStart: true });
