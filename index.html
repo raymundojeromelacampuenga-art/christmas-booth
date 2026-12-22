@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🎄 Christmas Photobooth Portal | Holiday 2026</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-page: #FAF9F6;
@@ -188,7 +188,7 @@
         /* --- MAIN 3-COLUMN WORKSPACE --- */
         main {
             display: grid;
-            grid-template-columns: 310px minmax(0, 1fr) 340px;
+            grid-template-columns: 315px minmax(0, 1fr) 335px;
             gap: 1.25rem;
             padding: 1.25rem 2rem;
             flex-grow: 1;
@@ -201,6 +201,7 @@
             display: flex;
             flex-direction: column;
             gap: 1.1rem;
+            min-width: 0;
         }
 
         .column-title {
@@ -222,7 +223,7 @@
             padding: 1rem;
             display: flex;
             flex-direction: column;
-            gap: 0.8rem;
+            gap: 0.78rem;
             scroll-margin-top: 84px;
             transition: box-shadow 0.3s ease, border-color 0.3s ease;
         }
@@ -248,6 +249,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 0.5rem;
         }
 
         .link-btn {
@@ -257,7 +259,7 @@
             font-size: 0.68rem;
             font-weight: 600;
             cursor: pointer;
-            padding: 0.1rem 0.25rem;
+            padding: 0.15rem 0.35rem;
             border-radius: 4px;
             text-transform: none;
             letter-spacing: 0;
@@ -267,19 +269,11 @@
             background: var(--crimson-light);
         }
 
-        .link-btn.green {
-            color: var(--forest-green);
-        }
-
-        .link-btn.green:hover {
-            background: #EBF2EE;
-        }
-
         /* --- UPLOAD ZONE --- */
         .upload-zone {
             border: 1.5px dashed var(--border-color);
             border-radius: 8px;
-            padding: 1.1rem 0.75rem;
+            padding: 1rem 0.75rem;
             text-align: center;
             cursor: pointer;
             background: #FAF9F6;
@@ -294,7 +288,7 @@
 
         .upload-icon {
             font-size: 1.4rem;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.25rem;
         }
 
         .upload-title {
@@ -355,6 +349,7 @@
             display: none;
         }
 
+        /* --- PILLS, SWATCHES & AR BAR --- */
         .pill-grid {
             display: flex;
             flex-wrap: wrap;
@@ -372,7 +367,7 @@
             transition: all 0.2s;
             display: inline-flex;
             align-items: center;
-            gap: 0.28rem;
+            gap: 0.3rem;
             color: var(--text-primary);
             user-select: none;
         }
@@ -380,7 +375,7 @@
         .pill.active {
             background: var(--forest-green);
             color: white;
-            border-color: rgba(212, 175, 55, 0.55);
+            border-color: rgba(212, 175, 55, 0.6);
             box-shadow: 0 2px 8px rgba(27, 58, 43, 0.2);
         }
 
@@ -399,7 +394,7 @@
         }
 
         .pill.active .pill-swatch {
-            border-color: rgba(255, 255, 255, 0.75);
+            border-color: rgba(255, 255, 255, 0.8);
         }
 
         .sub-group-label {
@@ -408,7 +403,7 @@
             text-transform: uppercase;
             letter-spacing: 0.6px;
             color: var(--text-secondary);
-            margin-top: 0.2rem;
+            margin-top: 0.15rem;
         }
 
         .prop-pill-icon {
@@ -591,6 +586,14 @@
             display: none;
         }
 
+        .filter-fx-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 12;
+            transition: background 0.3s ease;
+        }
+
         #arCanvas {
             position: absolute;
             inset: 0;
@@ -600,23 +603,280 @@
             z-index: 14;
         }
 
-        .filter-fx-overlay {
+        .live-tag {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background: var(--crimson);
+            color: white;
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 0.24rem 0.55rem;
+            border-radius: 4px;
+            letter-spacing: 0.6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            z-index: 18;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        .live-tag.demo-mode {
+            background: var(--amber);
+        }
+
+        .live-tag::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.2s infinite;
+        }
+
+        /* --- MANUAL WEARABLE PROPS OVERLAY --- */
+        .props-overlay-container {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            z-index: 12;
-            transition: background 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+            z-index: 15;
+            overflow: hidden;
+        }
+
+        .prop-item {
+            position: absolute;
+            pointer-events: auto;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1.5px dashed transparent;
+            transition: border-color 0.15s;
+        }
+
+        .prop-item:active {
+            cursor: grabbing;
+        }
+
+        .prop-item:hover, .prop-item.selected {
+            border-color: rgba(255, 255, 255, 0.75);
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        .prop-svg-img {
+            display: block;
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+        }
+
+        .prop-controls {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            align-items: center;
+            gap: 3px;
+            background: rgba(20, 26, 22, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 100px;
+            padding: 2px 5px;
+            white-space: nowrap;
+            z-index: 25;
+        }
+
+        .prop-item:hover .prop-controls, .prop-item.selected .prop-controls {
+            display: inline-flex;
+        }
+
+        .prop-ctrl-btn {
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .prop-ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- CAMERA ERROR, FLASH & COUNTDOWN --- */
+        .cam-error-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 18, 0.92);
+            color: #FAF9F6;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.75rem;
+            gap: 0.75rem;
+            z-index: 22;
+        }
+
+        .cam-error-overlay h3 {
+            font-size: 1.05rem;
+            color: #FFD1D1;
+        }
+
+        .cam-error-overlay p {
+            font-size: 0.78rem;
+            color: rgba(250, 249, 246, 0.85);
+            max-width: 420px;
+            line-height: 1.45;
+        }
+
+        .cam-error-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 0.25rem;
+        }
+
+        .countdown-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.28);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 24;
+        }
+
+        .countdown-number {
+            font-family: 'Cinzel', serif;
+            font-size: 5.5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+            animation: bounceIn 0.45s ease-out;
+        }
+
+        .flash-overlay {
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        .flash-active {
+            animation: cameraFlash 0.42s ease-out;
+        }
+
+        /* --- SHOT PROGRESS & CAPTURE CONTROLS --- */
+        .progress-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .dot-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .indicator-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #D3CDC2;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .indicator-dot.active {
+            background: var(--crimson);
+            box-shadow: 0 0 7px var(--crimson);
+        }
+
+        .indicator-dot.done {
+            background: var(--forest-green);
+        }
+
+        .capture-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-capture {
+            background: var(--forest-green);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.85rem;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(27, 58, 43, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-capture:hover:not(:disabled) {
+            background: var(--forest-green-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(27, 58, 43, 0.3);
+        }
+
+        .btn-capture.capturing {
+            background: var(--crimson);
+            box-shadow: 0 4px 12px rgba(184, 42, 48, 0.28);
+        }
+
+        .btn-capture.capturing:hover {
+            background: #961E24;
+        }
+
+        /* --- PREVIEW PANEL (RIGHT) --- */
+        .preview-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 510px;
         }
 
         .preview-status-pill {
-            font-size: 0.65rem;
+            font-size: 0.66rem;
             font-weight: 600;
             color: var(--text-secondary);
             background: #F4F1EA;
             border: 1px solid var(--border-color);
-            padding: 0.22rem 0.65rem;
+            padding: 0.24rem 0.7rem;
             border-radius: 100px;
-            margin-bottom: 0.55rem;
+            margin-bottom: 0.6rem;
         }
 
         .preview-status-pill.ready {
@@ -624,7 +884,463 @@
             color: var(--accent-green);
             border-color: #C7E6CF;
         }
-/* ... existing code ... -->
+
+        .strip-wrapper {
+            background: #F5F3EC;
+            border: 1px solid #E1DDD4;
+            padding: 8px;
+            border-radius: 8px;
+            max-width: 185px;
+            width: 100%;
+            aspect-ratio: 1/3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        #stripCanvas {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            display: block;
+            border-radius: 3px;
+        }
+
+        .strip-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            text-align: center;
+            gap: 0.45rem;
+            padding: 1rem;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            width: 100%;
+            margin-top: 0.85rem;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--forest-green);
+            color: white;
+            border: none;
+            padding: 0.65rem 0.9rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: background 0.2s, opacity 0.2s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--forest-green-hover);
+        }
+
+        .btn-primary:disabled, .btn-secondary:disabled, .btn-danger:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.56rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.72rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #FAF9F6;
+            border-color: #D5D0C5;
+        }
+
+        .btn-danger {
+            background: var(--crimson);
+            color: white;
+            border: none;
+            padding: 0.56rem 0.85rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.72rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #961E24;
+        }
+
+        /* --- BOTTOM GALLERY REEL --- */
+        .gallery-section {
+            grid-column: 1 / -1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            scroll-margin-top: 84px;
+        }
+
+        .gallery-header {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .gallery-header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .gallery-reel {
+            display: flex;
+            gap: 0.75rem;
+            overflow-x: auto;
+            padding-bottom: 0.3rem;
+        }
+
+        .gallery-item {
+            height: 112px;
+            aspect-ratio: 1/3;
+            background: #F0EDE6;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--forest-green);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .empty-gallery {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            padding: 1.25rem 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 0.7rem 2rem;
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* --- MODALS --- */
+        dialog.portal-modal {
+            margin: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 0;
+            width: min(92vw, 430px);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        dialog.portal-modal::backdrop {
+            background: rgba(16, 24, 19, 0.55);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-header {
+            padding: 0.9rem 1.15rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FAF9F6;
+        }
+
+        .modal-header h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: var(--forest-green);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.35rem;
+            line-height: 1;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.15rem 0.4rem;
+            border-radius: 6px;
+        }
+
+        .modal-close:hover {
+            background: #EAE6DC;
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .modal-actions > button {
+            flex: 1;
+        }
+
+        .qr-preview-box {
+            min-height: 240px;
+            background: #FAF9F6;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .qr-preview-box img {
+            width: 220px;
+            height: 220px;
+            border-radius: 6px;
+            background: white;
+            padding: 6px;
+            border: 1px solid #EAE6DC;
+        }
+
+        .qr-status {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .lightbox-img-wrap {
+            background: #F5F3EC;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-height: 62vh;
+            overflow: auto;
+        }
+
+        .lightbox-img-wrap img {
+            max-height: 56vh;
+            max-width: 100%;
+            border-radius: 4px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        /* --- TOAST NOTIFICATIONS --- */
+        .toast-stack {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 999;
+            pointer-events: none;
+            max-width: min(92vw, 340px);
+        }
+
+        .toast {
+            background: var(--forest-green);
+            color: #FFFFFF;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+            border-left: 4px solid var(--gold);
+            animation: toastIn 0.25s ease-out;
+            pointer-events: auto;
+        }
+
+        .toast.info {
+            background: #23332A;
+            border-left-color: #88C9A1;
+        }
+
+        .toast.error {
+            background: var(--crimson);
+            border-left-color: #FFD1D1;
+        }
+
+        .toast.fade-out {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes pulse {
+            0% { transform: scale(0.92); opacity: 0.55; }
+            50% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(0.92); opacity: 0.55; }
+        }
+
+        @keyframes cameraFlash {
+            0% { opacity: 0; }
+            15% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.6); opacity: 0.35; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- RESPONSIVE BREAKPOINTS --- */
+        @media (max-width: 1120px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .preview-container {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 0.75rem 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            footer {
+                padding: 0.75rem 1rem;
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PORTAL TOP BAR -->
+    <header>
+        <div class="header-left">
+            <span class="logo-mark">🎄</span>
+            <div class="logo-text">
+                <h1>Christmas Booth</h1>
+                <span>Holiday Portal</span>
+            </div>
+        </div>
+        <nav class="nav-links" id="navLinks">
+            <a href="#section-booth" class="nav-link active" data-target="section-booth">Booth</a>
+            <a href="#section-templates" class="nav-link" data-target="section-templates">Custom Templates</a>
+            <a href="#section-props" class="nav-link" data-target="section-props">Props &amp; Filters</a>
+            <a href="#section-gallery" class="nav-link" data-target="section-gallery">Live Gallery</a>
+            <a href="#section-settings" class="nav-link" data-target="section-settings">Settings</a>
+        </nav>
+        <div class="header-right">
+            <span>Event: <strong id="headerEventName">Holiday 2026</strong></span>
+            <span class="status-badge offline" id="cameraStatusBadge">
+                <span class="dot"></span>
+                <span id="cameraStatusText">Connecting…</span>
+            </span>
+            <button type="button" class="btn-outline" onclick="openQRModal()">Get Event QR Code</button>
+        </div>
+    </header>
+
+    <!-- MAIN PORTAL WORKSPACE -->
+    <main>
+
+        <!-- LEFT COLUMN: SETUP, PROPS, FILTERS & SETTINGS -->
+        <div class="column">
+            <h2 class="column-title">Setup &amp; Custom Template</h2>
+
+            <!-- 1. PHOTOBOOTH TEMPLATE -->
+            <div class="card" id="section-templates">
+                <div class="section-label">
+                    <span>1. Photobooth Template</span>
+                    <button type="button" class="link-btn" id="btnClearCustom" style="display:none;" onclick="clearCustomTemplate()">Clear Custom</button>
+                </div>
+
+                <div class="upload-zone" id="dropZone">
+                    <div class="upload-icon">📥</div>
+                    <div class="upload-title">Upload Your Custom Template</div>
+                    <div class="upload-sub">Drag &amp; drop a .PNG template frame here<br>(1200 × 1800 with transparent photo slots)</div>
+                    <div class="upload-actions">
+                        <button type="button" class="file-btn" id="btnChooseFile">Choose File</button>
+                        <button type="button" class="file-btn secondary" id="btnDownloadSample">Download Sample PNG</button>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/png, image/jpeg">
+                    <div class="upload-status" id="uploadStatus"></div>
+                </div>
+
                 <div class="pill-grid" id="templatePills">
                     <div class="pill" id="pillCustom" onclick="setTemplate('custom')"><span class="pill-swatch" style="background:linear-gradient(135deg,#D4AF37,#1B3A2B)"></span>Custom PNG</div>
                     <div class="pill active" id="pillHolly" onclick="setTemplate('holly')"><span class="pill-swatch" style="background:linear-gradient(135deg,#18422E,#D4AF37)"></span>Emerald &amp; Gold</div>
@@ -640,7 +1356,7 @@
                 </div>
             </div>
 
-            <!-- 2. PROPS & FILTERS -->
+            <!-- 2. WEARABLE PROPS & FILTERS -->
             <div class="card" id="section-props">
                 <div class="section-label">
                     <span>2. Wearable Props &amp; Filters</span>
@@ -688,42 +1404,6 @@
                     <div class="pill" id="f-vintage" onclick="setFilter('vintage')"><span class="pill-swatch" style="background:linear-gradient(135deg,#D8B888,#7C5B3E)"></span>Vintage Film</div>
                     <div class="pill" id="f-bw" onclick="setFilter('bw')"><span class="pill-swatch" style="background:linear-gradient(135deg,#FFFFFF,#1A1A1A)"></span>Noir B&amp;W</div>
                     <div class="pill" id="f-flash" onclick="setFilter('softflash')"><span class="pill-swatch" style="background:linear-gradient(135deg,#FFFFFF,#F9E5DC)"></span>Soft Glam</div>
-                </div>
-            </div>
-
-            <!-- 2. PROPS & FILTERS -->
-            <div class="card" id="section-props">
-                <div class="section-label">
-                    <span>2. Wearable Props & Filters</span>
-                    <button type="button" class="link-btn" id="btnClearProps" onclick="clearAllProps()">Clear Props</button>
-                </div>
-
-                <div class="ar-bar">
-                    <span>🎯 Auto Face-Track (AR)</span>
-                    <label class="switch">
-                        <input type="checkbox" id="arTrackToggle" checked onchange="toggleArTracking(this.checked)">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <div class="ar-status-text" id="arStatusText">
-                    Select any hat, antlers, or accessory to wear it on your face.
-                </div>
-
-                <div class="pill-grid" id="propPills">
-                    <div class="pill" data-prop="santa-hat" onclick="toggleProp('santa-hat')">Santa Hat</div>
-                    <div class="pill" data-prop="antlers" onclick="toggleProp('antlers')">Antlers</div>
-                    <div class="pill" data-prop="holly" onclick="toggleProp('holly')">Holly Crown</div>
-                    <div class="pill" data-prop="bow" onclick="toggleProp('bow')">Festive Bow</div>
-                    <div class="pill" data-prop="mistletoe" onclick="toggleProp('mistletoe')">Mistletoe</div>
-                    <div class="pill" data-prop="glasses" onclick="toggleProp('glasses')">Holiday Glasses</div>
-                    <div class="pill" data-prop="rudolph-nose" onclick="toggleProp('rudolph-nose')">Rudolph Nose</div>
-                </div>
-
-                <div class="pill-grid" style="margin-top: 0.25rem;" id="filterPills">
-                    <div class="pill active" id="f-natural" onclick="setFilter('natural')">Natural</div>
-                    <div class="pill" id="f-warm" onclick="setFilter('warm')">Warm Holiday</div>
-                    <div class="pill" id="f-bw" onclick="setFilter('bw')">B&W Film</div>
-                    <div class="pill" id="f-flash" onclick="setFilter('softflash')">Soft Flash</div>
                 </div>
             </div>
 
@@ -1015,8 +1695,8 @@
         let faceLandmarkerFailed = false;
         let arAnimId = null;
         let lastVideoTime = -1;
-        let latestFaces = []; // Smoothed face geometry objects
-        const propImages = {}; // Preloaded Image elements for crisp SVG rendering
+        let latestFaces = [];
+        const propImages = {};
 
         // Live Atmosphere FX particle pools (normalized 0..1 coordinates)
         const fxSnowParticles = Array.from({ length: 65 }, () => ({
@@ -1040,8 +1720,6 @@
 
         /* =========================================================
            WEARABLE HOLIDAY SVG PROP DEFINITIONS
-           Each prop is a crisp transparent-background vector illustration
-           with exact facial anchor geometry for AR wearing.
         ========================================================= */
         const PROP_DEFS = {
             'santa-hat': {
@@ -1070,24 +1748,18 @@
                             <stop offset="100%" stop-color="#8F6A10"/>
                         </radialGradient>
                     </defs>
-                    <!-- Main curved velvet hat body -->
                     <path d="M52,186 C58,90 108,20 180,22 C234,24 268,64 284,132 C262,127 242,110 226,104 C216,134 218,164 230,186 Z" fill="url(#shRed)" stroke="#6B0810" stroke-width="2.5" stroke-linejoin="round"/>
-                    <!-- Velvet drape highlight & shadow fold -->
                     <path d="M84,158 C92,98 130,48 182,44 C212,42 236,60 250,88 C222,72 192,68 164,84 C132,102 108,136 96,166 Z" fill="#FF7A85" opacity="0.32"/>
                     <path d="M226,104 C204,116 190,148 196,178" fill="none" stroke="#6B0810" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
-                    <!-- Gold bell charm above pom-pom -->
                     <circle cx="272" cy="116" r="8" fill="url(#shGold)" stroke="#75550B" stroke-width="1.5"/>
-                    <!-- Fluffy hanging pom-pom -->
                     <g fill="url(#shFur)" stroke="#CFC8BA" stroke-width="2">
                         <circle cx="284" cy="144" r="24"/>
                         <circle cx="270" cy="136" r="14" stroke="none"/>
                         <circle cx="296" cy="138" r="13" stroke="none"/>
                         <circle cx="284" cy="157" r="14" stroke="none"/>
                     </g>
-                    <!-- Plush scalloped white fur trim cuff -->
                     <path d="M36,192 C32,174 48,162 68,166 C82,158 102,160 116,166 C134,158 158,158 176,166 C192,159 212,160 226,168 C244,164 256,178 250,196 C248,214 232,222 214,218 C196,225 174,225 156,219 C136,226 112,226 94,219 C74,225 50,220 42,208 C36,204 37,197 36,192 Z" fill="url(#shFur)" stroke="#CFC8BA" stroke-width="2.5"/>
                     <path d="M52,196 C98,212 186,212 234,196" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
-                    <!-- Little gold holly pin on cuff -->
                     <path d="M84,186 C74,178 66,184 68,194 C76,194 80,192 84,186 Z" fill="#236640"/>
                     <path d="M84,186 C94,178 102,184 100,194 C92,194 88,192 84,186 Z" fill="#2E7D4F"/>
                     <circle cx="84" cy="189" r="5" fill="#D92632" stroke="#850E17" stroke-width="1.2"/>
@@ -1117,24 +1789,19 @@
                         <radialGradient id="glowG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#4EE38A" stop-opacity="0.9"/><stop offset="100%" stop-color="#4EE38A" stop-opacity="0"/></radialGradient>
                         <radialGradient id="glowB" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#66D9FF" stop-opacity="0.9"/><stop offset="100%" stop-color="#66D9FF" stop-opacity="0"/></radialGradient>
                     </defs>
-                    <!-- Velvet Headband Arc -->
                     <path d="M62,228 C78,184 124,168 170,168 C216,168 262,184 278,228" fill="none" stroke="#4D2B11" stroke-width="15" stroke-linecap="round"/>
                     <path d="M62,228 C78,184 124,168 170,168 C216,168 262,184 278,228" fill="none" stroke="#8A562B" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
-                    <!-- Left & Right Reindeer Ears -->
                     <path d="M98,184 C70,166 42,158 32,174 C24,188 52,208 86,200 Z" fill="url(#earTan)" stroke="#4D2B11" stroke-width="2.5"/>
                     <path d="M84,186 C64,174 48,172 44,179 C41,185 58,195 78,192 Z" fill="#F2B8B5" opacity="0.85"/>
                     <path d="M242,184 C270,166 298,158 308,174 C316,188 288,208 254,200 Z" fill="url(#earTan)" stroke="#4D2B11" stroke-width="2.5"/>
                     <path d="M256,186 C276,174 292,172 296,179 C299,185 282,195 262,192 Z" fill="#F2B8B5" opacity="0.85"/>
-                    <!-- Left & Right Antlers -->
                     <path d="M126,174 C118,136 96,104 62,62 C54,52 62,40 72,48 C88,64 100,82 108,96 C106,68 110,42 120,24 C126,14 138,20 134,32 C126,56 125,84 128,110 C138,94 148,80 156,68 C162,60 172,68 166,78 C154,100 144,128 144,172 Z" fill="url(#antBrown)" stroke="#3D1F0B" stroke-width="2.5" stroke-linejoin="round"/>
                     <path d="M96,104 C74,102 52,96 36,82 C28,74 36,64 46,70 C62,80 80,86 102,90 Z" fill="url(#antBrown)" stroke="#3D1F0B" stroke-width="2.2" stroke-linejoin="round"/>
                     <path d="M214,174 C222,136 244,104 278,62 C286,52 278,40 268,48 C252,64 240,82 232,96 C234,68 230,42 220,24 C214,14 202,20 206,32 C214,56 215,84 212,110 C202,94 192,80 184,68 C178,60 168,68 174,78 C186,100 196,128 196,172 Z" fill="url(#antBrown)" stroke="#3D1F0B" stroke-width="2.5" stroke-linejoin="round"/>
                     <path d="M244,104 C266,102 288,96 304,82 C312,74 304,64 294,70 C278,80 260,86 238,90 Z" fill="url(#antBrown)" stroke="#3D1F0B" stroke-width="2.2" stroke-linejoin="round"/>
-                    <!-- Draped Fairy Light Wire -->
                     <path d="M62,62 C98,94 134,116 170,118 C206,116 242,94 278,62" fill="none" stroke="#1E3D29" stroke-width="2.4"/>
                     <path d="M126,46 C128,88 118,128 134,160" fill="none" stroke="#1E3D29" stroke-width="2"/>
                     <path d="M214,46 C212,88 222,128 206,160" fill="none" stroke="#1E3D29" stroke-width="2"/>
-                    <!-- Glowing Fairy Light Bulbs -->
                     <g>
                         <circle cx="76" cy="74" r="14" fill="url(#glowY)"/><circle cx="76" cy="74" r="5" fill="#FFF3A1" stroke="#D49B1A" stroke-width="1"/>
                         <circle cx="118" cy="104" r="14" fill="url(#glowR)"/><circle cx="118" cy="104" r="5" fill="#FF5964" stroke="#9E1420" stroke-width="1"/>
@@ -1144,7 +1811,6 @@
                         <circle cx="126" cy="56" r="12" fill="url(#glowB)"/><circle cx="126" cy="56" r="4.5" fill="#7CE4FF"/>
                         <circle cx="214" cy="56" r="12" fill="url(#glowR)"/><circle cx="214" cy="56" r="4.5" fill="#FF5964"/>
                     </g>
-                    <!-- Center Holly & Berry Accent -->
                     <path d="M170,170 C152,156 142,162 138,176 C152,178 160,180 170,174 Z" fill="#236640" stroke="#133D25" stroke-width="1.5"/>
                     <path d="M170,170 C188,156 198,162 202,176 C188,178 180,180 170,174 Z" fill="#2E7D4F" stroke="#133D25" stroke-width="1.5"/>
                     <circle cx="170" cy="171" r="7" fill="#D92632" stroke="#8B0E18" stroke-width="1.5"/>
@@ -1177,17 +1843,12 @@
                             <stop offset="100%" stop-color="#8A640E"/>
                         </radialGradient>
                     </defs>
-                    <!-- Pointed Sweeping Elf Hat Crown -->
                     <path d="M54,182 C70,96 126,20 198,22 C244,24 274,50 286,98 C258,86 232,76 212,84 C216,120 228,154 242,182 Z" fill="url(#elfGreen)" stroke="#0C331D" stroke-width="2.5" stroke-linejoin="round"/>
-                    <!-- Candy Stripe Detail -->
                     <path d="M108,162 C116,110 146,56 196,46 C220,42 242,50 262,70 C236,62 208,60 184,74 C150,94 128,130 118,164 Z" fill="#4CE08A" opacity="0.22"/>
-                    <!-- Tip Jingle Bell -->
                     <circle cx="290" cy="108" r="16" fill="url(#bellGold)" stroke="#75550B" stroke-width="2"/>
                     <path d="M280,112 Q290,118 300,112" fill="none" stroke="#6E4E09" stroke-width="2.5" stroke-linecap="round"/>
                     <circle cx="290" cy="115" r="2.5" fill="#6E4E09"/>
-                    <!-- Zigzag Scalloped Crimson Brim -->
                     <path d="M38,184 C78,166 220,166 258,184 L264,210 L234,196 L214,224 L184,200 L156,228 L128,200 L96,224 L76,196 L42,212 Z" fill="url(#elfRed)" stroke="#700B13" stroke-width="2.5" stroke-linejoin="round"/>
-                    <!-- Gold Trim Piping & Mini Bells -->
                     <path d="M46,184 C88,168 210,168 252,184" fill="none" stroke="#F6DC7B" stroke-width="5" stroke-linecap="round"/>
                     <circle cx="96" cy="224" r="6" fill="url(#bellGold)" stroke="#75550B" stroke-width="1.2"/>
                     <circle cx="156" cy="228" r="7" fill="url(#bellGold)" stroke="#75550B" stroke-width="1.2"/>
@@ -1215,15 +1876,12 @@
                             <stop offset="100%" stop-color="#1E6F9E"/>
                         </linearGradient>
                     </defs>
-                    <!-- Curved Silver Filigree Base -->
                     <path d="M42,158 C88,124 232,124 278,158 C236,144 84,144 42,158 Z" fill="url(#iceMetal)" stroke="#5584A1" stroke-width="2"/>
                     <path d="M62,146 C96,104 122,88 160,120 C198,88 224,104 258,146" fill="none" stroke="url(#iceMetal)" stroke-width="5.5" stroke-linecap="round"/>
-                    <!-- Left & Right Crystal Spires -->
                     <polygon points="104,126 116,66 130,122" fill="url(#iceGem)" stroke="#FFFFFF" stroke-width="2"/>
                     <polygon points="216,126 204,66 190,122" fill="url(#iceGem)" stroke="#FFFFFF" stroke-width="2"/>
                     <polygon points="74,140 80,96 96,134" fill="url(#iceMetal)" stroke="#5584A1" stroke-width="1.5"/>
                     <polygon points="246,140 240,96 224,134" fill="url(#iceMetal)" stroke="#5584A1" stroke-width="1.5"/>
-                    <!-- Center Snowflake Crest -->
                     <g stroke="#FFFFFF" stroke-width="4" stroke-linecap="round">
                         <line x1="160" y1="22" x2="160" y2="124"/>
                         <line x1="118" y1="73" x2="202" y2="73"/>
@@ -1236,10 +1894,8 @@
                         <line x1="130" y1="43" x2="190" y2="103"/>
                         <line x1="190" y1="43" x2="130" y2="103"/>
                     </g>
-                    <!-- Center Diamond Jewel -->
                     <polygon points="160,48 178,73 160,98 142,73" fill="url(#iceGem)" stroke="#FFFFFF" stroke-width="2.5"/>
                     <polygon points="160,56 170,73 160,84 150,73" fill="#FFFFFF" opacity="0.6"/>
-                    <!-- Sparkle Stars -->
                     <path d="M160,6 L163,16 L173,19 L163,22 L160,32 L157,22 L147,19 L157,16 Z" fill="#FFFFFF"/>
                     <circle cx="116" cy="64" r="5" fill="#FFFFFF"/>
                     <circle cx="204" cy="64" r="5" fill="#FFFFFF"/>
@@ -1254,33 +1910,26 @@
                 lift: 0.02,
                 manualWidth: 185,
                 svg: `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="150" viewBox="0 0 320 150">
-                    <!-- Curved botanical gold-wrapped band -->
                     <path d="M36,118 C88,68 232,68 284,118" fill="none" stroke="#1B4D32" stroke-width="9" stroke-linecap="round"/>
                     <path d="M44,114 C94,70 226,70 276,114" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-dasharray="10 8"/>
-                    <!-- Gold Accent Leaves Behind -->
                     <path d="M130,68 C110,32 82,22 72,38 C86,52 104,64 130,68 Z" fill="#E6C469" stroke="#9C7A1C" stroke-width="1.5"/>
                     <path d="M190,68 C210,32 238,22 248,38 C234,52 216,64 190,68 Z" fill="#E6C469" stroke="#9C7A1C" stroke-width="1.5"/>
-                    <!-- Left & Right Outer Leaves -->
                     <path d="M98,86 C72,62 42,68 26,96 C46,98 54,112 46,126 C72,120 90,108 104,94 Z" fill="#1F5E3B" stroke="#103620" stroke-width="2"/>
                     <path d="M98,90 L42,108" stroke="#86C79D" stroke-width="1.8" opacity="0.55"/>
                     <path d="M222,86 C248,62 278,68 294,96 C274,98 266,112 274,126 C248,120 230,108 216,94 Z" fill="#1F5E3B" stroke="#103620" stroke-width="2"/>
                     <path d="M222,90 L278,108" stroke="#86C79D" stroke-width="1.8" opacity="0.55"/>
-                    <!-- Left & Right Mid Leaves -->
                     <path d="M156,74 C128,42 94,42 74,68 C94,76 98,92 88,104 C118,102 140,94 158,82 Z" fill="#2E7D4F" stroke="#144428" stroke-width="2"/>
                     <path d="M150,76 L92,76" stroke="#A7E3BC" stroke-width="1.8" opacity="0.55"/>
                     <path d="M164,74 C192,42 226,42 246,68 C226,76 222,92 232,104 C202,102 180,94 162,82 Z" fill="#2E7D4F" stroke="#144428" stroke-width="2"/>
                     <path d="M170,76 L228,76" stroke="#A7E3BC" stroke-width="1.8" opacity="0.55"/>
-                    <!-- Top Center Leaves -->
                     <path d="M160,72 C142,36 116,20 108,34 C118,46 116,58 106,66 C128,72 146,78 160,78 Z" fill="#3B9660" stroke="#144428" stroke-width="1.8"/>
                     <path d="M160,72 C178,36 204,20 212,34 C202,46 204,58 214,66 C192,72 174,78 160,78 Z" fill="#3B9660" stroke="#144428" stroke-width="1.8"/>
-                    <!-- Center Glossy Berry Cluster -->
                     <circle cx="160" cy="68" r="12" fill="#DC2330" stroke="#850E17" stroke-width="2"/>
                     <circle cx="147" cy="81" r="11" fill="#C41623" stroke="#850E17" stroke-width="2"/>
                     <circle cx="173" cy="81" r="11" fill="#C41623" stroke="#850E17" stroke-width="2"/>
                     <circle cx="156" cy="64" r="3.5" fill="#FFFFFF" opacity="0.85"/>
                     <circle cx="144" cy="77" r="3" fill="#FFFFFF" opacity="0.8"/>
                     <circle cx="170" cy="77" r="3" fill="#FFFFFF" opacity="0.8"/>
-                    <!-- Side Berries & Gold Stars -->
                     <circle cx="96" cy="92" r="8" fill="#D92632" stroke="#850E17" stroke-width="1.6"/>
                     <circle cx="84" cy="100" r="7" fill="#C41623" stroke="#850E17" stroke-width="1.6"/>
                     <circle cx="224" cy="92" r="8" fill="#D92632" stroke="#850E17" stroke-width="1.6"/>
@@ -1304,18 +1953,14 @@
                             <stop offset="100%" stop-color="#7D0A14"/>
                         </linearGradient>
                     </defs>
-                    <!-- Slim Festive Headband -->
                     <path d="M52,178 C72,130 118,118 150,118 C182,118 228,130 248,178" fill="none" stroke="#1B3A2B" stroke-width="11" stroke-linecap="round"/>
                     <path d="M52,178 C72,130 118,118 150,118 C182,118 228,130 248,178" fill="none" stroke="#D4AF37" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="10 8"/>
-                    <!-- Ribbon Tails with Gold Edge -->
                     <path d="M138,108 L94,162 L118,154 L126,174 L148,116 Z" fill="#A6131E" stroke="#D4AF37" stroke-width="2"/>
                     <path d="M162,108 L206,162 L182,154 L174,174 L152,116 Z" fill="#A6131E" stroke="#D4AF37" stroke-width="2"/>
-                    <!-- Left & Right Sculpted Bow Loops -->
                     <path d="M144,92 C110,34 56,24 38,62 C24,92 52,130 100,124 C122,121 138,110 144,100 Z" fill="url(#bowRed)" stroke="#D4AF37" stroke-width="2.2"/>
                     <path d="M134,94 C104,64 68,62 56,82 C70,98 106,104 134,98 Z" fill="#7D0C15" opacity="0.45"/>
                     <path d="M156,92 C190,34 244,24 262,62 C276,92 248,130 200,124 C178,121 162,110 156,100 Z" fill="url(#bowRed)" stroke="#D4AF37" stroke-width="2.2"/>
                     <path d="M166,94 C196,64 232,62 244,82 C230,98 194,104 166,98 Z" fill="#7D0C15" opacity="0.45"/>
-                    <!-- Center Knot & Gold Pearl -->
                     <rect x="132" y="76" width="36" height="40" rx="14" fill="url(#bowRed)" stroke="#D4AF37" stroke-width="2.2"/>
                     <circle cx="150" cy="96" r="7" fill="#FFF2B2" stroke="#D4AF37" stroke-width="2"/>
                 </svg>`
@@ -1329,20 +1974,16 @@
                 lift: 0.24,
                 manualWidth: 140,
                 svg: `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
-                    <!-- Hanging Golden Twine -->
                     <line x1="110" y1="2" x2="110" y2="54" stroke="#D4AF37" stroke-width="3.5" stroke-linecap="round"/>
-                    <!-- Stems -->
                     <path d="M110,64 C104,106 86,144 68,176" fill="none" stroke="#2D5A36" stroke-width="4.5" stroke-linecap="round"/>
                     <path d="M110,64 C116,106 134,144 152,176" fill="none" stroke="#2D5A36" stroke-width="4.5" stroke-linecap="round"/>
                     <path d="M110,64 L110,188" fill="none" stroke="#2D5A36" stroke-width="4.5" stroke-linecap="round"/>
-                    <!-- Mistletoe Leaves -->
                     <ellipse cx="76" cy="116" rx="28" ry="12" transform="rotate(-38 76 116)" fill="#4D8A56" stroke="#254C2C" stroke-width="2"/>
                     <ellipse cx="144" cy="116" rx="28" ry="12" transform="rotate(38 144 116)" fill="#4D8A56" stroke="#254C2C" stroke-width="2"/>
                     <ellipse cx="62" cy="158" rx="26" ry="11" transform="rotate(-55 62 158)" fill="#62A36B" stroke="#254C2C" stroke-width="2"/>
                     <ellipse cx="158" cy="158" rx="26" ry="11" transform="rotate(55 158 158)" fill="#62A36B" stroke="#254C2C" stroke-width="2"/>
                     <ellipse cx="94" cy="164" rx="26" ry="11" transform="rotate(-18 94 164)" fill="#589761" stroke="#254C2C" stroke-width="2"/>
                     <ellipse cx="126" cy="164" rx="26" ry="11" transform="rotate(18 126 164)" fill="#589761" stroke="#254C2C" stroke-width="2"/>
-                    <!-- Pearlescent White Berries -->
                     <g fill="#FAFBF6" stroke="#C8D1C4" stroke-width="1.8">
                         <circle cx="110" cy="144" r="9"/>
                         <circle cx="96" cy="152" r="8"/>
@@ -1351,7 +1992,6 @@
                         <circle cx="140" cy="182" r="7.5"/>
                         <circle cx="110" cy="192" r="8.5"/>
                     </g>
-                    <!-- Red Satin Ribbon Bow at Top -->
                     <path d="M108,58 L84,96 L96,92 L102,102 L112,64 Z" fill="#B51924"/>
                     <path d="M112,58 L136,96 L124,92 L118,102 L108,64 Z" fill="#B51924"/>
                     <path d="M106,56 C86,32 58,34 56,54 C54,70 78,76 106,62 Z" fill="#DF2935" stroke="#850E17" stroke-width="2"/>
@@ -1380,18 +2020,13 @@
                             <stop offset="100%" stop-color="rgba(27, 58, 43, 0.55)"/>
                         </linearGradient>
                     </defs>
-                    <!-- Left Star Frame -->
                     <polygon points="82,12 97,46 134,50 105,74 114,112 82,92 50,112 59,74 30,50 67,46" fill="url(#roseLens)" stroke="url(#goldRim)" stroke-width="6.5" stroke-linejoin="round"/>
-                    <!-- Right Star Frame -->
                     <polygon points="218,12 233,46 270,50 241,74 250,112 218,92 186,112 195,74 166,50 203,46" fill="url(#roseLens)" stroke="url(#goldRim)" stroke-width="6.5" stroke-linejoin="round"/>
-                    <!-- Lens Diagonal Shine -->
                     <path d="M62,56 L90,34 M60,72 L100,42" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
                     <path d="M198,56 L226,34 M196,72 L236,42" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
-                    <!-- Gold Bridge & Temples -->
                     <path d="M126,56 C140,44 160,44 174,56" fill="none" stroke="url(#goldRim)" stroke-width="6.5" stroke-linecap="round"/>
                     <line x1="14" y1="50" x2="34" y2="54" stroke="url(#goldRim)" stroke-width="6" stroke-linecap="round"/>
                     <line x1="266" y1="54" x2="286" y2="50" stroke="url(#goldRim)" stroke-width="6" stroke-linecap="round"/>
-                    <!-- Sparkle Glints -->
                     <path d="M82,2 L84,10 L92,12 L84,14 L82,22 L80,14 L72,12 L80,10 Z" fill="#FFFFFF"/>
                     <path d="M218,2 L220,10 L228,12 L220,14 L218,22 L216,14 L208,12 L216,10 Z" fill="#FFFFFF"/>
                 </svg>`
@@ -1439,12 +2074,9 @@
                             <stop offset="100%" stop-color="#DCD6C8"/>
                         </linearGradient>
                     </defs>
-                    <!-- Full Fluffy Curly Beard Body -->
                     <path d="M32,48 C22,96 34,152 66,188 C86,210 112,226 140,228 C168,226 194,210 214,188 C246,152 258,96 248,48 C232,68 214,76 196,74 C180,96 164,104 140,104 C116,104 100,96 84,74 C66,76 48,68 32,48 Z" fill="url(#beardWhite)" stroke="#CEC7B8" stroke-width="2.5" stroke-linejoin="round"/>
-                    <!-- Soft Beard Curl Texture Lines -->
                     <path d="M68,126 C78,158 104,184 140,192 C176,184 202,158 212,126" fill="none" stroke="#E0D9CA" stroke-width="4" stroke-linecap="round"/>
                     <path d="M96,144 C108,166 124,174 140,174 C156,174 172,166 184,144" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
-                    <!-- Sculpted Sweeping Santa Mustache -->
                     <path d="M140,42 C122,22 86,20 56,42 C40,54 38,70 50,74 C64,78 76,66 94,64 C114,62 128,70 140,56 C152,70 166,62 186,64 C204,66 216,78 230,74 C242,70 240,54 224,42 C194,20 158,22 140,42 Z" fill="#FFFFFF" stroke="#CFC8B8" stroke-width="2.5" stroke-linejoin="round"/>
                 </svg>`
             }
@@ -1462,7 +2094,7 @@
                 propImages[id] = img;
 
                 const pill = document.querySelector(`#propPills .pill[data-prop="${id}"]`);
-                if (pill) {
+                if (pill && !pill.querySelector('.prop-pill-icon')) {
                     const icon = document.createElement('img');
                     icon.className = 'prop-pill-icon';
                     icon.src = url;
@@ -1473,7 +2105,7 @@
         }
 
         /* =========================================================
-           TOAST NOTIFICATIONS (REPLACES ALL alert()/confirm())
+           TOASTS & MODALS
         ========================================================= */
         function showToast(message, type = 'success') {
             const stack = $('toastStack');
@@ -1494,7 +2126,7 @@
         }
 
         /* =========================================================
-           1. WORKING NAVIGATION WITH SMOOTH SCROLL & PULSE
+           1. NAVIGATION WITH SMOOTH SCROLL & PULSE
         ========================================================= */
         document.querySelectorAll('#navLinks .nav-link').forEach(link => {
             link.addEventListener('click', e => {
@@ -1514,7 +2146,7 @@
         });
 
         /* =========================================================
-           2. ROBUST CAMERA ENGINE & ANIMATED DEMO MODE
+           2. CAMERA ENGINE & ANIMATED FESTIVE DEMO MODE
         ========================================================= */
         function setStatusBadge(mode, text) {
             const badge = $('cameraStatusBadge');
@@ -1598,7 +2230,6 @@
                 return;
             }
 
-            // On auto-start, avoid triggering a denied getUserMedia call if permission is already blocked
             if (isAutoStart && navigator.permissions && navigator.permissions.query) {
                 try {
                     const perm = await navigator.permissions.query({ name: 'camera' });
@@ -1607,7 +2238,7 @@
                         return;
                     }
                 } catch {
-                    // Some browsers do not support querying 'camera' permission
+                    // Ignore unsupported permission query
                 }
             }
 
@@ -1623,7 +2254,6 @@
                     currentStream = await navigator.mediaDevices.getUserMedia(primaryConstraints);
                 } catch (primaryErr) {
                     if (isPermissionDeniedError(primaryErr)) throw primaryErr;
-                    // Fallback to minimal constraints only for hardware/resolution constraint errors
                     currentStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                 }
 
@@ -1642,13 +2272,14 @@
 
                 setStatusBadge('live', 'Camera Live');
                 syncArCanvasSize();
+                syncActivePropsDisplay();
                 syncArLoop();
             } catch (err) {
                 if (isPermissionDeniedError(err)) {
                     if (isAutoStart) {
-                        enableDemoMode('Camera permission denied — Demo Mode active. Allow camera access in your browser or export locally to use your webcam.');
+                        enableDemoMode('Camera permission denied — Demo Mode active. Allow camera access in your browser to use your webcam.');
                     } else {
-                        showCameraError('Camera permission was denied. Allow camera access in your browser site settings (or open this exported HTML file directly over HTTPS/localhost if running inside a restricted preview), then click Retry Camera.');
+                        showCameraError('Camera permission was denied. Allow camera access in your browser site settings, then click Retry Camera.');
                     }
                 } else if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
                     if (isAutoStart) {
@@ -1677,6 +2308,7 @@
             selectedDeviceId = deviceId;
             startCamera(deviceId, { isAutoStart: false });
         }
+
         function enableDemoMode(toastMessage = 'Demo Mode enabled — ready to snap!') {
             stopCameraStream();
             isDemoMode = true;
@@ -1707,7 +2339,11 @@
             if (restartCam) startCamera(selectedDeviceId, { isAutoStart: false });
         }
 
-        /* --- ANIMATED FESTIVE STUDIO DEMO MODE --- */
+        function toggleDemoMode() {
+            if (isDemoMode) disableDemoMode(true);
+            else enableDemoMode();
+        }
+
         const demoSnow = Array.from({ length: 55 }, () => ({
             x: Math.random() * 960,
             y: Math.random() * 720,
@@ -1729,7 +2365,6 @@
             const w = demoCanvas.width;
             const h = demoCanvas.height;
 
-            // Warm festive studio backdrop gradient
             const grad = demoCtx.createLinearGradient(0, 0, 0, h);
             grad.addColorStop(0, '#12281D');
             grad.addColorStop(0.55, '#1B3A2B');
@@ -1737,7 +2372,6 @@
             demoCtx.fillStyle = grad;
             demoCtx.fillRect(0, 0, w, h);
 
-            // Soft bokeh lights
             demoBokeh.forEach(b => {
                 const alpha = 0.12 + 0.1 * Math.sin(t * 0.0018 + b.phase);
                 demoCtx.beginPath();
@@ -1746,7 +2380,6 @@
                 demoCtx.fill();
             });
 
-            // Falling snow
             demoCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
             demoSnow.forEach(s => {
                 s.y += s.speed;
@@ -1759,7 +2392,6 @@
                 demoCtx.fill();
             });
 
-            // Center studio greeting
             demoCtx.save();
             demoCtx.textAlign = 'center';
             demoCtx.fillStyle = '#FAF9F6';
@@ -1768,7 +2400,7 @@
             demoCtx.fillStyle = '#D4AF37';
             demoCtx.font = '600 22px "Plus Jakarta Sans", sans-serif';
             demoCtx.fillText(($('eventTitleInput').value.trim() || 'Holiday 2026').toUpperCase(), w / 2, h / 2 + 28);
-            demoCtx.fillStyle = 'rgba(250, 249, 246, 0.75)';
+            demoCtx.fillStyle = 'rgba(250, 249, 246, 0.78)';
             demoCtx.font = '400 16px "Plus Jakarta Sans", sans-serif';
             demoCtx.fillText('Demo Mode Active — Test Props, Filters & Photo Strips', w / 2, h / 2 + 66);
             demoCtx.restore();
@@ -1776,15 +2408,9 @@
             demoAnimId = requestAnimationFrame(renderDemoFrame);
         }
 
-        function toggleDemoMode() {
-            if (isDemoMode) disableDemoMode(true);
-            else enableDemoMode();
-        }
-
         /* =========================================================
-           3. CUSTOM TEMPLATE UPLOAD, SAMPLE PNG & BUILT-IN TEMPLATES
+           3. TEMPLATES, CUSTOM PNG UPLOAD & DESIGNER STRIP RENDERING
         ========================================================= */
-        // Prevent double-dialog bug by stopping propagation properly
         dropZone.addEventListener('click', () => fileInput.click());
         $('btnChooseFile').addEventListener('click', e => {
             e.stopPropagation();
@@ -1817,7 +2443,6 @@
             if (e.target.files && e.target.files.length) {
                 handleTemplateFile(e.target.files[0]);
             }
-            // Clear value so re-uploading the same file triggers change
             fileInput.value = '';
         });
 
@@ -1825,7 +2450,35 @@
             if (!file.type.startsWith('image/')) {
                 showToast('Please upload a valid PNG image template.', 'error');
                 return;
-        // Programmatically generate a valid 1200x1800 luxury emerald & gold transparent-slot PNG frame
+            }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    customTemplateImg = img;
+                    customTemplateName = file.name;
+                    uploadStatus.style.display = 'block';
+                    uploadStatus.textContent = `✓ Loaded: ${file.name} (${img.width}×${img.height})`;
+                    $('btnClearCustom').style.display = 'inline-block';
+                    setTemplate('custom');
+                    showToast(`Custom template "${file.name}" loaded!`);
+                };
+                img.onerror = () => showToast('Could not read the uploaded image.', 'error');
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCustomTemplate() {
+            customTemplateImg = null;
+            customTemplateName = '';
+            uploadStatus.style.display = 'none';
+            uploadStatus.textContent = '';
+            $('btnClearCustom').style.display = 'none';
+            setTemplate('holly');
+            showToast('Custom template cleared.', 'info');
+        }
+
         async function downloadSampleTemplatePNG() {
             await document.fonts.ready;
             const c = document.createElement('canvas');
@@ -1833,7 +2486,6 @@
             c.height = 1800;
             const ctx = c.getContext('2d');
 
-            // Deep emerald velvet gradient frame
             const grad = ctx.createLinearGradient(0, 0, 1200, 1800);
             grad.addColorStop(0, '#0D261A');
             grad.addColorStop(0.5, '#1B4330');
@@ -1841,7 +2493,6 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 1200, 1800);
 
-            // Double Art Deco gold foil border
             const gold = ctx.createLinearGradient(0, 0, 1200, 1800);
             gold.addColorStop(0, '#F5DC82');
             gold.addColorStop(0.5, '#D4AF37');
@@ -1852,7 +2503,6 @@
             ctx.lineWidth = 3;
             ctx.strokeRect(42, 42, 1116, 1716);
 
-            // Punch 4 clean transparent interior photo slots
             const slotW = 1020;
             const slotH = 340;
             const startX = 90;
@@ -1867,7 +2517,6 @@
                 ctx.strokeRect(startX - 3, y - 3, slotW + 6, slotH + 6);
             }
 
-            // Festive footer text
             ctx.fillStyle = '#FAF9F6';
             ctx.textAlign = 'center';
             ctx.font = '600 62px Cinzel, serif';
@@ -1929,6 +2578,73 @@
                 generatePhotoStrip();
             }
         }
+
+        // Flood-fill transparent photo slot detector (ignores outer transparent margins unless needed)
+        function findSlots(img) {
+            const w = 300;
+            const h = Math.round(300 * img.height / img.width);
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h).data;
+            const seen = new Uint8Array(w * h);
+            const k = img.width / w;
+            const isTransparent = idx => data[idx * 4 + 3] < 128;
+
+            const interiorSlots = [];
+            const edgeSlots = [];
+
+            for (let s = 0; s < w * h; s++) {
+                if (seen[s] || !isTransparent(s)) continue;
+                let x0 = w, y0 = h, x1 = 0, y1 = 0, count = 0;
+                let touchesEdge = false;
+                const stack = [s];
+                seen[s] = 1;
+
+                while (stack.length) {
+                    const p = stack.pop();
+                    const x = p % w;
+                    const y = (p / w) | 0;
+                    count++;
+                    if (x === 0 || x === w - 1 || y === 0 || y === h - 1) touchesEdge = true;
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                    if (y < y0) y0 = y;
+                    if (y > y1) y1 = y;
+
+                    const neighbors = [
+                        x > 0 ? p - 1 : -1,
+                        x < w - 1 ? p + 1 : -1,
+                        y > 0 ? p - w : -1,
+                        y < h - 1 ? p + w : -1
+                    ];
+                    for (let i = 0; i < 4; i++) {
+                        const q = neighbors[i];
+                        if (q >= 0 && !seen[q] && isTransparent(q)) {
+                            seen[q] = 1;
+                            stack.push(q);
+                        }
+                    }
+                }
+
+                if (count > w * h * 0.015) {
+                    const box = {
+                        x: Math.max(0, (x0 - 1) * k),
+                        y: Math.max(0, (y0 - 1) * k),
+                        w: (x1 - x0 + 3) * k,
+                        h: (y1 - y0 + 3) * k
+                    };
+                    if (touchesEdge) edgeSlots.push(box);
+                    else interiorSlots.push(box);
+                }
+            }
+
+            const chosen = interiorSlots.length > 0 ? interiorSlots : edgeSlots;
+            return chosen.sort((a, b) => Math.abs(a.y - b.y) > 20 * k ? a.y - b.y : a.x - b.x);
+        }
+
         function drawSnowflake(ctx, cx, cy, r, color = 'rgba(255, 255, 255, 0.55)') {
             ctx.save();
             ctx.translate(cx, cy);
@@ -2072,7 +2788,6 @@
                     ctx.fillStyle = bg;
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    // Translucent Northern Lights ribbons
                     ctx.save();
                     const rib1 = ctx.createLinearGradient(0, 120, 600, 760);
                     rib1.addColorStop(0, 'rgba(92, 242, 200, 0.22)');
@@ -2088,12 +2803,10 @@
                     ctx.fill();
                     ctx.restore();
 
-                    // Starry flecks & snowflakes
                     [[60, 28], [540, 32], [28, 860], [572, 1180], [95, 1660], [515, 1645], [540, 1755], [72, 1748]].forEach(([x, y], idx) => {
                         drawSnowflake(ctx, x, y, idx > 3 ? 22 : 14, 'rgba(215, 247, 255, 0.45)');
                     });
 
-                    // Frosted silver frame
                     ctx.strokeStyle = 'rgba(212, 245, 255, 0.55)';
                     ctx.lineWidth = 4;
                     ctx.strokeRect(18, 18, 564, 1764);
@@ -2124,7 +2837,6 @@
                     ctx.fillStyle = '#FAF6EE';
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    // Diagonal peppermint border stripes
                     ctx.save();
                     ctx.beginPath();
                     ctx.rect(0, 0, 600, 1800);
@@ -2147,7 +2859,6 @@
                     }
                     ctx.restore();
 
-                    // Inner warm cream card
                     ctx.fillStyle = '#FFFDF7';
                     ctx.fillRect(24, 24, 552, 1752);
                     ctx.strokeStyle = '#D4AF37';
@@ -2168,7 +2879,6 @@
                         ctx.strokeRect(s.x, s.y, s.w, s.h);
                     });
 
-                    // Festive crimson ribbon banner
                     ctx.fillStyle = '#B82A30';
                     ctx.beginPath();
                     ctx.moveTo(56, 1628);
@@ -2201,7 +2911,6 @@
                     ctx.fillStyle = bg;
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    // Golden bokeh orbs
                     const orbs = [[82, 1660, 44, 0.14], [520, 1690, 56, 0.12], [540, 90, 36, 0.1], [64, 420, 28, 0.08], [300, 1720, 72, 0.09]];
                     orbs.forEach(([x, y, r, a]) => {
                         const rg = ctx.createRadialGradient(x, y, 2, x, y, r);
@@ -2249,7 +2958,6 @@
                     ctx.fillStyle = '#8F1922';
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    // Woven tartan plaid pattern
                     ctx.fillStyle = 'rgba(20, 64, 41, 0.72)';
                     for (let x = 30; x < 600; x += 120) ctx.fillRect(x, 0, 48, 1800);
                     for (let y = 30; y < 1800; y += 120) ctx.fillRect(0, y, 600, 48);
@@ -2262,7 +2970,6 @@
                     for (let x = 52; x < 600; x += 120) ctx.fillRect(x, 0, 4, 1800);
                     for (let y = 52; y < 1800; y += 120) ctx.fillRect(0, y, 600, 4);
 
-                    // Polaroid instant photo mats with subtle washi tape
                     const plaidSlots = [0, 1, 2, 3].map(i => ({ x: 64, y: 66 + i * 384, w: 472, h: 326 }));
                     plaidSlots.forEach((s, i) => {
                         ctx.save();
@@ -2282,13 +2989,11 @@
                         if (hasPhotos) drawCover(ctx, capturedPhotos[i % capturedPhotos.length], -s.w / 2, -s.h / 2, s.w, s.h);
                         else drawSlotPlaceholder(ctx, -s.w / 2, -s.h / 2, s.w, s.h, i, false);
 
-                        // Gold translucent washi tape on top edge
                         ctx.fillStyle = 'rgba(235, 200, 102, 0.78)';
                         ctx.fillRect(-46, -s.h / 2 - 24, 92, 20);
                         ctx.restore();
                     });
 
-                    // Cozy cream footer card
                     ctx.save();
                     ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
                     ctx.shadowBlur = 14;
@@ -2326,7 +3031,6 @@
                         ctx.strokeRect(s.x, s.y, s.w, s.h);
                     });
 
-                    // Hairline divider
                     ctx.strokeStyle = '#D4AF37';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
@@ -2351,7 +3055,6 @@
                     ctx.fillStyle = bg;
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    // Subtle diagonal diamond lattice watermark
                     ctx.save();
                     ctx.strokeStyle = 'rgba(212, 175, 55, 0.06)';
                     ctx.lineWidth = 1.5;
@@ -2426,7 +3129,7 @@
         }
 
         /* =========================================================
-           4. WEARABLE AR FACE-TRACKED & MANUAL PROPS + FILTERS + LIVE FX
+           4. COLOR GRADING FILTERS, LIVE FX & WEARABLE AR PROPS
         ========================================================= */
         const FILTERS = {
             natural: {
@@ -2525,7 +3228,6 @@
             }
             ctx.putImageData(img, 0, 0);
 
-            // Bake subtle atmospheric vignette / glow into the captured frame
             ctx.save();
             if (currentFilter === 'warm' || currentFilter === 'golden') {
                 const flare = ctx.createRadialGradient(w * 0.82, h * 0.18, 10, w * 0.82, h * 0.18, w * 0.55);
@@ -2596,237 +3298,6 @@
             });
             syncArLoop();
         }
-        }
-
-        // Improved flood-fill: ignores outer-edge transparent margins/rounded corners unless no interior slots exist
-        function findSlots(img) {
-            const w = 300;
-            const h = Math.round(300 * img.height / img.width);
-            const c = document.createElement('canvas');
-            c.width = w;
-            c.height = h;
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            const data = ctx.getImageData(0, 0, w, h).data;
-            const seen = new Uint8Array(w * h);
-            const k = img.width / w;
-            const isTransparent = idx => data[idx * 4 + 3] < 128;
-
-            const interiorSlots = [];
-            const edgeSlots = [];
-
-            for (let s = 0; s < w * h; s++) {
-                if (seen[s] || !isTransparent(s)) continue;
-                let x0 = w, y0 = h, x1 = 0, y1 = 0, count = 0;
-                let touchesEdge = false;
-                const stack = [s];
-                seen[s] = 1;
-
-                while (stack.length) {
-                    const p = stack.pop();
-                    const x = p % w;
-                    const y = (p / w) | 0;
-                    count++;
-                    if (x === 0 || x === w - 1 || y === 0 || y === h - 1) touchesEdge = true;
-                    if (x < x0) x0 = x;
-                    if (x > x1) x1 = x;
-                    if (y < y0) y0 = y;
-                    if (y > y1) y1 = y;
-
-                    const neighbors = [
-                        x > 0 ? p - 1 : -1,
-                        x < w - 1 ? p + 1 : -1,
-                        y > 0 ? p - w : -1,
-                        y < h - 1 ? p + w : -1
-                    ];
-                    for (let i = 0; i < 4; i++) {
-                        const q = neighbors[i];
-                        if (q >= 0 && !seen[q] && isTransparent(q)) {
-                            seen[q] = 1;
-                            stack.push(q);
-                        }
-                    }
-                }
-
-                if (count > w * h * 0.015) {
-                    const box = {
-                        x: Math.max(0, (x0 - 1) * k),
-                        y: Math.max(0, (y0 - 1) * k),
-                        w: (x1 - x0 + 3) * k,
-                        h: (y1 - y0 + 3) * k
-                    };
-                    if (touchesEdge) edgeSlots.push(box);
-                    else interiorSlots.push(box);
-                }
-            }
-
-            const chosen = interiorSlots.length > 0 ? interiorSlots : edgeSlots;
-            return chosen.sort((a, b) => Math.abs(a.y - b.y) > 20 * k ? a.y - b.y : a.x - b.x);
-        }
-
-        function drawSnowflake(ctx, cx, cy, r) {
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.strokeStyle = 'rgba(30, 61, 89, 0.28)';
-            ctx.lineWidth = 2;
-            for (let i = 0; i < 6; i++) {
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(0, -r);
-                ctx.stroke();
-                ctx.rotate(Math.PI / 3);
-            }
-            ctx.restore();
-        }
-
-        function drawCover(ctx, src, x, y, w, h) {
-            const sw = src.videoWidth || src.width;
-            const sh = src.videoHeight || src.height;
-            const scale = Math.max(w / sw, h / sh);
-            const cw = w / scale;
-            const ch = h / scale;
-            ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, x, y, w, h);
-        }
-
-        async function generatePhotoStrip() {
-            await document.fonts.ready;
-            const ctx = stripCanvas.getContext('2d');
-            const isCustomSelected = selectedTemplate === 'custom' && customTemplateImg;
-            let slots = isCustomSelected ? findSlots(customTemplateImg) : [];
-            const useCustom = slots.length > 0;
-
-            if (isCustomSelected && !useCustom) {
-                templateInfo.textContent = 'No transparent photo slots found in PNG — showing Minimal Holly fallback.';
-            }
-
-            stripCanvas.width = useCustom ? customTemplateImg.width : 600;
-            stripCanvas.height = useCustom ? customTemplateImg.height : 1800;
-
-            if (useCustom) {
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
-                slots.forEach((s, i) => {
-                    const photoIdx = (slots.length === 8 ? Math.floor(i / 2) : i) % capturedPhotos.length;
-                    drawCover(ctx, capturedPhotos[photoIdx], s.x, s.y, s.w, s.h);
-                });
-                ctx.drawImage(customTemplateImg, 0, 0);
-            } else {
-                const styleKey = selectedTemplate === 'custom' ? 'holly' : selectedTemplate;
-                const caption = ($('captionInput').value.trim() || 'MERRY CHRISTMAS').toUpperCase();
-                const eventName = $('eventTitleInput').value.trim() || 'Holiday 2026';
-
-                if (styleKey === 'winter') {
-                    ctx.fillStyle = '#DCEAF2';
-                    ctx.fillRect(0, 0, 600, 1800);
-                    ctx.strokeStyle = '#FFFFFF';
-                    ctx.lineWidth = 14;
-                    ctx.strokeRect(14, 14, 572, 1772);
-                    drawSnowflake(ctx, 68, 1690, 22);
-                    drawSnowflake(ctx, 532, 1690, 22);
-                    drawSnowflake(ctx, 110, 1745, 14);
-                    drawSnowflake(ctx, 490, 1745, 14);
-                } else if (styleKey === 'white') {
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, 600, 1800);
-                    ctx.strokeStyle = '#1B241F';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(18, 18, 564, 1764);
-                } else {
-                    // Minimal Holly
-                    ctx.fillStyle = '#FAF6EC';
-                    ctx.fillRect(0, 0, 600, 1800);
-                    ctx.strokeStyle = '#D4AF37';
-                    ctx.lineWidth = 4;
-                    ctx.strokeRect(18, 18, 564, 1764);
-                }
-
-                // Draw 4 photos
-                slots = [0, 1, 2, 3].map(i => ({ x: 45, y: 46 + i * 396, w: 510, h: 376 }));
-                slots.forEach((s, i) => {
-                    drawCover(ctx, capturedPhotos[i % capturedPhotos.length], s.x, s.y, s.w, s.h);
-                    if (styleKey === 'winter') {
-                        ctx.strokeStyle = '#FFFFFF';
-                        ctx.lineWidth = 4;
-                        ctx.strokeRect(s.x, s.y, s.w, s.h);
-                    }
-                });
-
-                // Footer typography
-                ctx.textAlign = 'center';
-                if (styleKey === 'winter') {
-                    ctx.fillStyle = '#1E3D59';
-                    ctx.font = '600 40px Cinzel, serif';
-                    ctx.fillText(caption, 300, 1692);
-                    ctx.font = '500 24px Cinzel, serif';
-                    ctx.fillText(`❄️ ${eventName} ❄️`, 300, 1744);
-                } else if (styleKey === 'white') {
-                    ctx.fillStyle = '#1B241F';
-                    ctx.font = '600 40px Cinzel, serif';
-                    ctx.fillText(caption, 300, 1692);
-                    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillStyle = '#5D6660';
-                    ctx.fillText(eventName.toUpperCase(), 300, 1742);
-                } else {
-                    ctx.fillStyle = '#1B3A2B';
-                    ctx.font = '600 40px Cinzel, serif';
-                    ctx.fillText(caption, 300, 1692);
-                    ctx.font = '500 24px Cinzel, serif';
-                    ctx.fillText(`🌿 ${eventName} 🌿`, 300, 1744);
-                }
-            }
-
-            $('stripWrapper').style.aspectRatio = `${stripCanvas.width} / ${stripCanvas.height}`;
-            stripCanvas.style.display = 'block';
-            stripPlaceholder.style.display = 'none';
-            ['btnDownload', 'btnPrint', 'btnSendPhone', 'btnSave'].forEach(id => $(id).disabled = false);
-        }
-
-        /* =========================================================
-           4. WEARABLE AR FACE-TRACKED & MANUAL PROPS + FILTERS
-        ========================================================= */
-        const FILTERS = {
-            natural: 'none',
-            warm: 'sepia(0.2) saturate(1.15) contrast(1.05) brightness(1.02)',
-            bw: 'grayscale(1) contrast(1.15)',
-            softflash: 'brightness(1.12) contrast(1.05) saturate(1.05)'
-        };
-
-        function setFilter(name) {
-            currentFilter = name;
-            video.style.filter = FILTERS[name];
-            demoCanvas.style.filter = FILTERS[name];
-            ['natural', 'warm', 'bw', 'flash'].forEach(id => {
-                $('f-' + id).classList.toggle('active', id === (name === 'softflash' ? 'flash' : name));
-            });
-        }
-
-        function clamp(val, min, max) {
-            return Math.max(min, Math.min(max, val));
-        }
-
-        function applyPixelFilter(ctx, w, h) {
-            if (currentFilter === 'natural') return;
-            const img = ctx.getImageData(0, 0, w, h);
-            const d = img.data;
-            for (let i = 0; i < d.length; i += 4) {
-                let r = d[i], g = d[i + 1], b = d[i + 2];
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                if (currentFilter === 'bw') {
-                    const v = clamp((lum - 128) * 1.15 + 128, 0, 255);
-                    r = g = b = v;
-                } else if (currentFilter === 'warm') {
-                    r = clamp(r * 1.08 + 8, 0, 255);
-                    g = clamp(g * 1.03 + 3, 0, 255);
-                    b = clamp(b * 0.90, 0, 255);
-                } else if (currentFilter === 'softflash') {
-                    r = clamp((r - 128) * 1.05 + 128 + 14, 0, 255);
-                    g = clamp((g - 128) * 1.05 + 128 + 14, 0, 255);
-                    b = clamp((b - 128) * 1.05 + 128 + 14, 0, 255);
-                }
-                d[i] = r; d[i + 1] = g; d[i + 2] = b;
-            }
-            ctx.putImageData(img, 0, 0);
-        }
 
         function setArStatus(text, isTracking = false) {
             const el = $('arStatusText');
@@ -2889,7 +3360,6 @@
             }
         }
 
-        // Convert MediaPipe normalized landmark into target canvas coords respecting object-fit: cover & mirroring
         function landmarkToCanvas(lm, vw, vh, cw, ch, mirrored) {
             const scale = Math.max(cw / vw, ch / vh);
             const dispW = vw * scale;
@@ -2906,12 +3376,12 @@
             const pt = idx => landmarkToCanvas(landmarks[idx], vw, vh, cw, ch, mirrored);
             const p10 = pt(10);   // Forehead top center
             const p152 = pt(152); // Chin bottom
-            const p234 = pt(234); // Right temple (raw left)
-            const p454 = pt(454); // Left temple (raw right)
-            const p33 = pt(33);   // Right eye outer (raw left)
-            const p263 = pt(263); // Left eye outer (raw right)
+            const p234 = pt(234); // Right temple
+            const p454 = pt(454); // Left temple
+            const p33 = pt(33);   // Right eye outer
+            const p263 = pt(263); // Left eye outer
             const p4 = pt(4);     // Nose tip
-            const p13 = pt(13);   // Upper lip center (for beard/mustache)
+            const p13 = pt(13);   // Upper lip center
 
             const faceLeft = mirrored ? p454 : p234;
             const faceRight = mirrored ? p234 : p454;
@@ -3005,12 +3475,10 @@
                 syncArCanvasSize();
                 arCtx.clearRect(0, 0, arCanvas.width, arCanvas.height);
 
-                // 1) Draw live atmosphere particles (Snow / Gold Sparkles)
                 if (activeFx.size > 0) {
                     drawAtmosphereFx(arCtx, arCanvas.width, arCanvas.height, now, true);
                 }
 
-                // 2) Run AR face-tracking when active on live camera
                 if (!shouldUseLiveAr() || activeProps.size === 0) {
                     latestFaces = [];
                     return;
@@ -3064,7 +3532,12 @@
             const def = PROP_DEFS[propId];
             if (!def) return;
 
-            // Stagger default position near appropriate facial zone
+            const el = document.createElement('div');
+            el.className = 'prop-item selected';
+            el.dataset.prop = propId;
+            el.dataset.rot = '0';
+            el.style.width = def.manualWidth + 'px';
+
             const defaultTop = def.anchor === 'mouth'
                 ? '54%'
                 : def.anchor === 'nose'
@@ -3158,22 +3631,18 @@
             const liveAr = arTrackEnabled && !isDemoMode && !faceLandmarkerFailed && currentStream;
 
             if (liveAr) {
-                // In AR Face-Track mode, clear manual DOM overlays and track faces automatically
                 propsOverlay.innerHTML = '';
                 startArLoop();
                 if (activeProps.size === 0) {
                     setArStatus(faceLandmarker
                         ? '🎯 AR Face-Track Ready — pick a hat, antlers, or accessory!'
-                        : 'Select any hat, antlers, or accessory to wear it on your face.');
+                        : 'Select any hat, antlers, beard, or accessory to wear it on your face.');
                 }
             } else {
-                // Manual / Demo Mode: show interactive draggable, resizable, rotatable SVG props
                 arCtx.clearRect(0, 0, arCanvas.width, arCanvas.height);
-                // Remove DOM items no longer active
                 propsOverlay.querySelectorAll('.prop-item').forEach(item => {
                     if (!activeProps.has(item.dataset.prop)) item.remove();
                 });
-                // Create DOM items for active props
                 activeProps.forEach(propId => createManualPropElement(propId));
 
                 if (activeProps.size > 0) {
@@ -3217,27 +3686,6 @@
             syncArLoop();
             syncActivePropsDisplay();
             showToast('All props & FX cleared.', 'info');
-        }
-            syncActivePropsDisplay();
-            showToast(enabled ? 'Auto Face-Track (AR) enabled!' : 'Manual Prop Mode enabled — drag & tilt freely.', 'info');
-        }
-
-        function toggleProp(propId) {
-            if (!PROP_DEFS[propId]) return;
-            if (activeProps.has(propId)) {
-                activeProps.delete(propId);
-            } else {
-                activeProps.add(propId);
-            }
-            syncActivePropsDisplay();
-        }
-
-        function clearAllProps() {
-            activeProps.clear();
-            propsOverlay.innerHTML = '';
-            arCtx.clearRect(0, 0, arCanvas.width, arCanvas.height);
-            syncActivePropsDisplay();
-            showToast('All props cleared.', 'info');
         }
 
         /* =========================================================
@@ -3327,12 +3775,12 @@
 
             applyPixelFilter(ctx, c.width, c.height);
 
-            // 1) Bake active Live Atmosphere FX (Falling Snow / Gold Sparkles) into the shot
+            // 1) Bake active Live Atmosphere FX into the shot
             if (activeFx.size > 0) {
                 drawAtmosphereFx(ctx, c.width, c.height, performance.now(), false);
             }
 
-            // 2) Draw AR face-tracked wearable SVG props at full 960x720 resolution
+            // 2) Bake AR face-tracked wearable SVG props at full 960x720 resolution
             if (shouldUseLiveAr() && activeProps.size > 0 && latestFaces.length > 0 && arCanvas.width > 0) {
                 const scaleX = c.width / arCanvas.width;
                 const scaleY = c.height / arCanvas.height;
@@ -3344,12 +3792,19 @@
                 ctx.restore();
             }
 
-            // 3) Draw any manually positioned/rotated wearable SVG props
+            // 3) Bake any manually positioned/rotated wearable SVG props
+            const manualItems = propsOverlay.querySelectorAll('.prop-item');
+            if (manualItems.length > 0 && propsOverlay.clientWidth > 0 && propsOverlay.clientHeight > 0) {
+                const scaleX = c.width / propsOverlay.clientWidth;
+                const scaleY = c.height / propsOverlay.clientHeight;
+                manualItems.forEach(item => {
+                    const propId = item.dataset.prop;
                     const img = propImages[propId];
-                    if (!img || !img.complete || !img.naturalWidth) return;
+                    const imgEl = item.querySelector('.prop-svg-img');
+                    if (!img || !img.complete || !img.naturalWidth || !imgEl) return;
 
-                    const w = (item.offsetWidth - 8) * scaleX;
-                    const h = (item.offsetHeight - 8) * scaleY;
+                    const w = imgEl.offsetWidth * scaleX;
+                    const h = imgEl.offsetHeight * scaleY;
                     const cx = (item.offsetLeft + item.offsetWidth / 2) * scaleX;
                     const cy = (item.offsetTop + item.offsetHeight / 2) * scaleY;
                     const rotRad = ((parseFloat(item.dataset.rot) || 0) * Math.PI) / 180;
@@ -3476,21 +3931,10 @@
 
             const doc = iframe.contentWindow.document;
             doc.open();
-            doc.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <style>
-                        @page { margin: 0; }
-                        body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-                        img { max-width: 100%; max-height: 100vh; object-fit: contain; }
-                    </style>
-                </head>
-                <body>
-                    <img src="${dataUrl}" onload="window.focus(); window.print(); setTimeout(() => parent.document.body.removeChild(window.frameElement), 1000);">
-                </body>
-                </html>
-            `);
+            doc.write(
+                '<!DOCTYPE html><html><head><style>@page{margin:0}body{margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}img{max-width:100%;max-height:100vh;object-fit:contain}</style></head>' +
+                '<body><img src="' + dataUrl + '" onload="window.focus();window.print();setTimeout(function(){parent.document.body.removeChild(window.frameElement)},1000);"></body></html>'
+            );
             doc.close();
         }
 
@@ -3531,14 +3975,12 @@
             }
         }
 
-        /* --- PERSISTENT EVENT GALLERY --- */
         function persistGallery() {
             while (savedStrips.length > 0) {
                 try {
                     localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(savedStrips));
                     return;
                 } catch {
-                    // Trim oldest entry on QuotaExceededError
                     savedStrips.pop();
                 }
             }
