@@ -345,6 +345,69 @@
             display: none;
         }
 
+        .saved-templates-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            padding: 0.55rem 0.6rem;
+            background: #FAF9F6;
+            border: 1px solid #ECE8DF;
+            border-radius: 8px;
+        }
+
+        .saved-templates-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--forest-green);
+        }
+
+        .saved-template-actions {
+            display: flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .mini-action-btn {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.64rem;
+            font-weight: 600;
+            padding: 0.22rem 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .mini-action-btn:hover {
+            background: #F0EDE6;
+            border-color: var(--forest-green);
+        }
+
+        .mini-action-btn.danger {
+            color: var(--crimson);
+        }
+
+        .mini-action-btn.danger:hover {
+            background: var(--crimson-light);
+            border-color: var(--crimson);
+        }
+
+        .tpl-thumb-icon {
+            width: 14px;
+            height: 20px;
+            object-fit: cover;
+            border-radius: 2px;
+            border: 1px solid rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
+        }
+
         #fileInput {
             display: none;
         }
@@ -1038,7 +1101,6 @@
 
         .gallery-item {
             height: 112px;
-            aspect-ratio: 1/3;
             background: #F0EDE6;
             border-radius: 5px;
             overflow: hidden;
@@ -1055,9 +1117,9 @@
         }
 
         .gallery-item img {
-            width: 100%;
+            width: auto;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
             display: block;
         }
 
@@ -1193,6 +1255,71 @@
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
         }
 
+        /* --- VISUAL TEMPLATE SLOT EDITOR MODAL --- */
+        dialog.slot-editor-modal {
+            width: min(95vw, 760px);
+        }
+
+        .slot-editor-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 235px;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .slot-stage-wrap {
+            background: #232724;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 360px;
+            max-height: 64vh;
+            overflow: auto;
+        }
+
+        #slotEditorCanvas {
+            max-width: 100%;
+            max-height: 58vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            cursor: crosshair;
+            touch-action: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .slot-editor-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .slot-hint-box {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            background: #FAF9F6;
+            border: 1px solid #ECE8DF;
+            border-radius: 8px;
+            padding: 0.55rem 0.65rem;
+            line-height: 1.45;
+        }
+
+        .slot-preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem;
+        }
+
+        @media (max-width: 720px) {
+            .slot-editor-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* --- TOAST NOTIFICATIONS --- */
         .toast-stack {
             position: fixed;
@@ -1326,24 +1453,37 @@
             <div class="card" id="section-templates">
                 <div class="section-label">
                     <span>1. Photobooth Template</span>
-                    <button type="button" class="link-btn" id="btnClearCustom" style="display:none;" onclick="clearCustomTemplate()">Clear Custom</button>
+                    <button type="button" class="link-btn" id="btnEditActiveCustom" style="display:none;" onclick="openSlotEditorForActive()">✏️ Edit Slots</button>
                 </div>
 
                 <div class="upload-zone" id="dropZone">
                     <div class="upload-icon">📥</div>
-                    <div class="upload-title">Upload Your Custom Template</div>
-                    <div class="upload-sub">Drag &amp; drop a .PNG template frame here<br>(1200 × 1800 with transparent photo slots)</div>
+                    <div class="upload-title">Upload Canva / Custom Template</div>
+                    <div class="upload-sub">Drag &amp; drop any Canva template (.JPG, .PNG, .WEBP)<br>Auto-detects Canva photo frames &amp; saves permanently</div>
                     <div class="upload-actions">
                         <button type="button" class="file-btn" id="btnChooseFile">Choose File</button>
-                        <button type="button" class="file-btn secondary" id="btnDownloadSample">Download Sample PNG</button>
+                        <button type="button" class="file-btn secondary" id="btnDownloadSample">Sample PNG</button>
                     </div>
-                    <input type="file" id="fileInput" accept="image/png, image/jpeg">
+                    <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp">
                     <div class="upload-status" id="uploadStatus"></div>
                 </div>
 
+                <!-- PERMANENTLY REGISTERED CUSTOM TEMPLATES -->
+                <div class="saved-templates-wrap" id="savedTemplatesWrap" style="display:none;">
+                    <div class="saved-templates-header">
+                        <span>💾 Saved Custom Templates</span>
+                        <div class="saved-template-actions" id="activeCustomActions" style="display:none;">
+                            <button type="button" class="mini-action-btn" onclick="openSlotEditorForActive()">✏️ Slots</button>
+                            <button type="button" class="mini-action-btn danger" onclick="deleteActiveCustomTemplate()">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="pill-grid" id="savedTemplatePills"></div>
+                </div>
+
+                <div class="sub-group-label">Built-In Holiday Templates</div>
                 <div class="pill-grid" id="templatePills">
-                    <div class="pill" id="pillCustom" onclick="setTemplate('custom')"><span class="pill-swatch" style="background:linear-gradient(135deg,#D4AF37,#1B3A2B)"></span>Custom PNG</div>
-                    <div class="pill active" id="pillHolly" onclick="setTemplate('holly')"><span class="pill-swatch" style="background:linear-gradient(135deg,#18422E,#D4AF37)"></span>Emerald &amp; Gold</div>
+                    <div class="pill active" id="pillMaroonlace" onclick="setTemplate('maroonlace')"><span class="pill-swatch" style="background:linear-gradient(135deg,#3E1D1E,#E5BBAE,#FAF7F0)"></span>Maroon Lace</div>
+                    <div class="pill" id="pillHolly" onclick="setTemplate('holly')"><span class="pill-swatch" style="background:linear-gradient(135deg,#18422E,#D4AF37)"></span>Emerald &amp; Gold</div>
                     <div class="pill" id="pillWinter" onclick="setTemplate('winter')"><span class="pill-swatch" style="background:linear-gradient(135deg,#0B192C,#4DD4C6)"></span>Aurora Frost</div>
                     <div class="pill" id="pillCandycane" onclick="setTemplate('candycane')"><span class="pill-swatch" style="background:repeating-linear-gradient(45deg,#C21825,#C21825 3px,#FFF 3px,#FFF 6px)"></span>Candy Cane</div>
                     <div class="pill" id="pillMidnight" onclick="setTemplate('midnight')"><span class="pill-swatch" style="background:linear-gradient(135deg,#111318,#E6C469)"></span>Midnight Gala</div>
@@ -1352,7 +1492,7 @@
                 </div>
 
                 <div class="template-info" id="templateInfo">
-                    Built-in template active: <strong>Emerald &amp; Gold</strong> (4 slots).
+                    Built-in template active: <strong>Maroon Lace Story (9:16)</strong> (4 slots).
                 </div>
             </div>
 
@@ -1638,6 +1778,56 @@
         </div>
     </dialog>
 
+    <!-- VISUAL CUSTOM TEMPLATE SLOT EDITOR MODAL -->
+    <dialog class="portal-modal slot-editor-modal" id="slotEditorModal">
+        <div class="modal-header">
+            <h3>🎨 Custom Template Slot Editor</h3>
+            <button type="button" class="modal-close" onclick="closeModal('slotEditorModal')" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="slot-editor-layout">
+                <div class="slot-stage-wrap">
+                    <canvas id="slotEditorCanvas"></canvas>
+                </div>
+                <div class="slot-editor-sidebar">
+                    <div class="field-group">
+                        <label class="field-label" for="seTemplateName">Template Name</label>
+                        <input type="text" id="seTemplateName" class="text-input" maxlength="36" placeholder="My Canva Booth Strip">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="seRenderMode">Layering Mode</label>
+                        <select id="seRenderMode" class="select-input">
+                            <option value="on-top">Canva / JPG (Photos cover frames)</option>
+                            <option value="overlay">Transparent PNG (Frame sits on top)</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label">Quick Actions &amp; Layouts</label>
+                        <div class="slot-preset-grid">
+                            <button type="button" class="btn-secondary" onclick="slotEditorAutoDetect()">✨ Auto-Detect</button>
+                            <button type="button" class="btn-secondary" onclick="slotEditorAddSlot()">➕ Add Slot</button>
+                            <button type="button" class="btn-secondary" onclick="slotEditorApplyPreset('story4')">4-Shot Story</button>
+                            <button type="button" class="btn-secondary" onclick="slotEditorApplyPreset('strip4')">4-Shot Strip</button>
+                            <button type="button" class="btn-secondary" onclick="slotEditorApplyPreset('grid4')">2×2 Grid</button>
+                            <button type="button" class="btn-danger" id="btnSeDeleteSlot" onclick="slotEditorDeleteSelected()">🗑️ Remove Slot</button>
+                        </div>
+                    </div>
+
+                    <div class="slot-hint-box" id="seSlotSummary">
+                        Drag a slot to move it, drag any white corner handle to resize it, or click &amp; drag on empty space to draw a new slot.
+                    </div>
+
+                    <div class="modal-actions" style="flex-direction:column;">
+                        <button type="button" class="btn-primary" onclick="saveSlotEditorChanges()">💾 Save Template Permanently</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal('slotEditorModal')">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
     <!-- TOAST NOTIFICATION STACK -->
     <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
@@ -1669,15 +1859,19 @@
         const dots = [1, 2, 3, 4].map(n => $('dot' + n));
 
         const GALLERY_STORAGE_KEY = 'christmas_booth_gallery_v1';
+        const LAST_TEMPLATE_KEY = 'christmas_booth_last_template_v1';
+        const TEMPLATE_DB_NAME = 'ChristmasBoothTemplatesDB';
+        const TEMPLATE_STORE_NAME = 'customTemplates';
+        const TEMPLATE_LS_FALLBACK_KEY = 'christmas_booth_custom_templates_v1';
 
         let currentStream = null;
         let selectedDeviceId = '';
         let isDemoMode = false;
         let demoAnimId = null;
         let countdownDuration = 3;
-        let customTemplateImg = null;
-        let customTemplateName = '';
-        let selectedTemplate = 'holly';
+        let customTemplates = []; // Array of { id, name, dataUrl, width, height, mode, slots, img, createdAt }
+        let activeCustomTemplateId = null;
+        let selectedTemplate = 'maroonlace';
         let currentFilter = 'natural';
         let capturedPhotos = [];
         let isCapturing = false;
@@ -1685,11 +1879,7 @@
         let savedStrips = []; // Array of { id, dataUrl }
         let activeLightboxId = null;
         let audioCtx = null;
-
-        // Wearable AR Props, Live Atmosphere FX & Face Tracking State
-        let activeProps = new Set();
-        let activeFx = new Set();
-        let arTrackEnabled = true;
+        let slotEditorState = null;
         let faceLandmarker = null;
         let faceLandmarkerLoading = false;
         let faceLandmarkerFailed = false;
@@ -2409,7 +2599,7 @@
         }
 
         /* =========================================================
-           3. TEMPLATES, CUSTOM PNG UPLOAD & DESIGNER STRIP RENDERING
+           3. TEMPLATES, PERMANENT CANVA UPLOAD & DESIGNER RENDERING
         ========================================================= */
         dropZone.addEventListener('click', () => fileInput.click());
         $('btnChooseFile').addEventListener('click', e => {
@@ -2446,37 +2636,283 @@
             fileInput.value = '';
         });
 
-        function handleTemplateFile(file) {
-            if (!file.type.startsWith('image/')) {
-                showToast('Please upload a valid PNG image template.', 'error');
+        // --- PERMANENT TEMPLATE STORAGE (IndexedDB with localStorage fallback) ---
+        function openTemplateDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB unavailable'));
+                    return;
+                }
+                const req = indexedDB.open(TEMPLATE_DB_NAME, 1);
+                req.onupgradeneeded = e => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(TEMPLATE_STORE_NAME)) {
+                        db.createObjectStore(TEMPLATE_STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveCustomTemplateRecord(tpl) {
+            const record = {
+                id: tpl.id,
+                name: tpl.name,
+                dataUrl: tpl.dataUrl,
+                width: tpl.width,
+                height: tpl.height,
+                mode: tpl.mode,
+                slots: tpl.slots,
+                createdAt: tpl.createdAt || Date.now()
+            };
+            try {
+                const db = await openTemplateDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(TEMPLATE_STORE_NAME, 'readwrite');
+                    tx.objectStore(TEMPLATE_STORE_NAME).put(record);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+            } catch {
+                // Fallback to localStorage if IndexedDB is blocked
+                try {
+                    const raw = localStorage.getItem(TEMPLATE_LS_FALLBACK_KEY);
+                    const list = raw ? JSON.parse(raw) : [];
+                    const filtered = list.filter(x => x.id !== record.id);
+                    filtered.unshift(record);
+                    localStorage.setItem(TEMPLATE_LS_FALLBACK_KEY, JSON.stringify(filtered.slice(0, 6)));
+                } catch {
+                    // Storage quota exceeded in fallback mode
+                }
+            }
+        }
+
+        async function deleteCustomTemplateRecord(id) {
+            try {
+                const db = await openTemplateDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(TEMPLATE_STORE_NAME, 'readwrite');
+                    tx.objectStore(TEMPLATE_STORE_NAME).delete(id);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+            } catch {
+                try {
+                    const raw = localStorage.getItem(TEMPLATE_LS_FALLBACK_KEY);
+                    if (raw) {
+                        const list = JSON.parse(raw).filter(x => x.id !== id);
+                        localStorage.setItem(TEMPLATE_LS_FALLBACK_KEY, JSON.stringify(list));
+                    }
+                } catch {}
+            }
+        }
+
+        function hydrateImageFromDataUrl(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Image load failed'));
+                img.src = dataUrl;
+            });
+        }
+
+        async function loadSavedCustomTemplates() {
+            let records = [];
+            try {
+                const db = await openTemplateDB();
+                records = await new Promise((resolve, reject) => {
+                    const tx = db.transaction(TEMPLATE_STORE_NAME, 'readonly');
+                    const req = tx.objectStore(TEMPLATE_STORE_NAME).getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+                db.close();
+            } catch {
+                try {
+                    const raw = localStorage.getItem(TEMPLATE_LS_FALLBACK_KEY);
+                    if (raw) records = JSON.parse(raw);
+                } catch {
+                    records = [];
+                }
+            }
+
+            records.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            customTemplates = [];
+
+            for (const rec of records) {
+                try {
+                    const img = await hydrateImageFromDataUrl(rec.dataUrl);
+                    customTemplates.push({
+                        ...rec,
+                        width: rec.width || img.naturalWidth || img.width,
+                        height: rec.height || img.naturalHeight || img.height,
+                        img
+                    });
+                } catch {
+                    // Skip corrupted entries
+                }
+            }
+
+            renderCustomTemplatePills();
+        }
+
+        function getActiveCustomTemplate() {
+            if (!activeCustomTemplateId) return null;
+            return customTemplates.find(t => t.id === activeCustomTemplateId) || null;
+        }
+
+        function cleanTemplateFileName(filename) {
+            const base = (filename || 'Custom Booth').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+            return base.length > 26 ? base.slice(0, 25).trim() + '…' : (base || 'Custom Booth');
+        }
+
+        // Keeps full crisp resolution up to 2048px while preserving PNG transparency if present
+        function normalizeUploadedTemplate(img, hasTransparency) {
+            const maxDim = 2048;
+            const sw = img.naturalWidth || img.width;
+            const sh = img.naturalHeight || img.height;
+            const scale = Math.min(1, maxDim / Math.max(sw, sh));
+            const w = Math.max(1, Math.round(sw * scale));
+            const h = Math.max(1, Math.round(sh * scale));
+
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const dataUrl = hasTransparency
+                ? c.toDataURL('image/png')
+                : c.toDataURL('image/jpeg', 0.92);
+            return { dataUrl, width: w, height: h };
+        }
+
+        async function handleTemplateFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Please upload a valid JPG, PNG, or WEBP template image.', 'error');
                 return;
             }
+
             const reader = new FileReader();
-            reader.onload = ev => {
-                const img = new Image();
-                img.onload = () => {
-                    customTemplateImg = img;
-                    customTemplateName = file.name;
+            reader.onload = async ev => {
+                try {
+                    const rawImg = await hydrateImageFromDataUrl(ev.target.result);
+                    const detected = detectTemplateSlots(rawImg);
+                    const normalized = normalizeUploadedTemplate(rawImg, detected.mode === 'overlay');
+                    const finalImg = await hydrateImageFromDataUrl(normalized.dataUrl);
+
+                    // Scale detected slots if the image was downscaled
+                    const sx = normalized.width / (rawImg.naturalWidth || rawImg.width);
+                    const sy = normalized.height / (rawImg.naturalHeight || rawImg.height);
+                    let slots = detected.slots.map(s => ({
+                        x: Math.round(s.x * sx),
+                        y: Math.round(s.y * sy),
+                        w: Math.round(s.w * sx),
+                        h: Math.round(s.h * sy)
+                    }));
+
+                    const needsManualAlignment = slots.length === 0;
+                    if (needsManualAlignment) {
+                        slots = buildPresetSlots(normalized.width, normalized.height, normalized.height / normalized.width > 1.55 ? 'story4' : 'strip4');
+                    }
+
+                    const newTemplate = {
+                        id: 'tpl_' + Date.now(),
+                        name: cleanTemplateFileName(file.name),
+                        dataUrl: normalized.dataUrl,
+                        width: normalized.width,
+                        height: normalized.height,
+                        mode: detected.mode,
+                        slots,
+                        img: finalImg,
+                        createdAt: Date.now()
+                    };
+
+                    customTemplates.unshift(newTemplate);
+                    await saveCustomTemplateRecord(newTemplate);
+                    renderCustomTemplatePills();
+
                     uploadStatus.style.display = 'block';
-                    uploadStatus.textContent = `✓ Loaded: ${file.name} (${img.width}×${img.height})`;
-                    $('btnClearCustom').style.display = 'inline-block';
-                    setTemplate('custom');
-                    showToast(`Custom template "${file.name}" loaded!`);
-                };
-                img.onerror = () => showToast('Could not read the uploaded image.', 'error');
-                img.src = ev.target.result;
+                    uploadStatus.textContent = needsManualAlignment
+                        ? `✓ Registered "${newTemplate.name}" — align slots below`
+                        : `✓ Registered "${newTemplate.name}" (${slots.length} ${detected.source} slots saved permanently)`;
+
+                    setTemplate('custom', newTemplate.id);
+
+                    if (needsManualAlignment) {
+                        showToast('Template saved! Adjust the photo slot boxes to match your layout.', 'info');
+                        openSlotEditor(newTemplate.id);
+                    } else {
+                        showToast(`Canva/Custom template "${newTemplate.name}" registered permanently (${slots.length} slots detected)!`);
+                    }
+                } catch {
+                    showToast('Could not read the uploaded template image.', 'error');
+                }
             };
             reader.readAsDataURL(file);
         }
 
-        function clearCustomTemplate() {
-            customTemplateImg = null;
-            customTemplateName = '';
-            uploadStatus.style.display = 'none';
-            uploadStatus.textContent = '';
-            $('btnClearCustom').style.display = 'none';
-            setTemplate('holly');
-            showToast('Custom template cleared.', 'info');
+        function renderCustomTemplatePills() {
+            const wrap = $('savedTemplatesWrap');
+            const container = $('savedTemplatePills');
+            const activeActions = $('activeCustomActions');
+            const topEditBtn = $('btnEditActiveCustom');
+
+            if (customTemplates.length === 0) {
+                wrap.style.display = 'none';
+                activeActions.style.display = 'none';
+                topEditBtn.style.display = 'none';
+                container.innerHTML = '';
+                return;
+            }
+
+            wrap.style.display = 'flex';
+            container.innerHTML = '';
+
+            customTemplates.forEach(tpl => {
+                const pill = document.createElement('div');
+                const isActive = selectedTemplate === 'custom' && activeCustomTemplateId === tpl.id;
+                pill.className = 'pill' + (isActive ? ' active' : '');
+                pill.title = `${tpl.name} (${tpl.slots.length} slots • saved permanently)`;
+                pill.onclick = () => setTemplate('custom', tpl.id);
+
+                const thumb = document.createElement('img');
+                thumb.className = 'tpl-thumb-icon';
+                thumb.src = tpl.dataUrl;
+                thumb.alt = '';
+
+                const label = document.createElement('span');
+                label.textContent = tpl.name;
+
+                pill.appendChild(thumb);
+                pill.appendChild(label);
+                container.appendChild(pill);
+            });
+
+            const isCustomActive = selectedTemplate === 'custom' && !!getActiveCustomTemplate();
+            activeActions.style.display = isCustomActive ? 'flex' : 'none';
+            topEditBtn.style.display = isCustomActive ? 'inline-block' : 'none';
+        }
+
+        async function deleteActiveCustomTemplate() {
+            const tpl = getActiveCustomTemplate();
+            if (!tpl) return;
+            const deletedName = tpl.name;
+            customTemplates = customTemplates.filter(t => t.id !== tpl.id);
+            await deleteCustomTemplateRecord(tpl.id);
+
+            if (customTemplates.length > 0) {
+                setTemplate('custom', customTemplates[0].id);
+            } else {
+                activeCustomTemplateId = null;
+                uploadStatus.style.display = 'none';
+                setTemplate('maroonlace');
+            }
+            renderCustomTemplatePills();
+            showToast(`Removed saved template "${deletedName}".`, 'info');
         }
 
         async function downloadSampleTemplatePNG() {
@@ -2537,16 +2973,26 @@
             }, 'image/png');
         }
 
-        function setTemplate(type) {
+        function setTemplate(type, customId = null) {
             selectedTemplate = type;
-            ['pillCustom', 'pillHolly', 'pillWinter', 'pillCandycane', 'pillMidnight', 'pillPlaid', 'pillWhite'].forEach(id => {
+            if (type === 'custom') {
+                activeCustomTemplateId = customId || activeCustomTemplateId || (customTemplates[0] && customTemplates[0].id) || null;
+            }
+
+            ['pillMaroonlace', 'pillHolly', 'pillWinter', 'pillCandycane', 'pillMidnight', 'pillPlaid', 'pillWhite'].forEach(id => {
                 const el = $(id);
                 if (el) el.classList.remove('active');
             });
-            const activePill = $('pill' + type.charAt(0).toUpperCase() + type.slice(1));
-            if (activePill) activePill.classList.add('active');
+
+            if (type !== 'custom') {
+                const activePill = $('pill' + type.charAt(0).toUpperCase() + type.slice(1));
+                if (activePill) activePill.classList.add('active');
+            }
+
+            renderCustomTemplatePills();
 
             const names = {
+                maroonlace: 'Maroon Lace Story (9:16)',
                 holly: 'Emerald & Gold',
                 winter: 'Aurora Frost',
                 candycane: 'Candy Cane',
@@ -2556,15 +3002,25 @@
             };
 
             if (type === 'custom') {
-                if (customTemplateImg) {
-                    const count = findSlots(customTemplateImg).length;
-                    templateInfo.innerHTML = `<strong>Active:</strong> ${customTemplateName} (${count} transparent slot${count === 1 ? '' : 's'} detected).`;
+                const tpl = getActiveCustomTemplate();
+                if (tpl) {
+                    const modeLabel = tpl.mode === 'overlay' ? 'Transparent PNG' : 'Canva / Opaque Frame';
+                    templateInfo.innerHTML = `<strong>Active:</strong> ${tpl.name} (${tpl.slots.length} slot${tpl.slots.length === 1 ? '' : 's'} • ${modeLabel} • Saved permanently).`;
                 } else {
-                    templateInfo.textContent = 'Using Emerald & Gold fallback until a custom PNG template is uploaded.';
+                    selectedTemplate = 'maroonlace';
+                    $('pillMaroonlace').classList.add('active');
+                    templateInfo.innerHTML = `Built-in template active: <strong>${names.maroonlace}</strong> (4 slots).`;
                 }
             } else {
                 templateInfo.innerHTML = `Built-in template active: <strong>${names[type] || type}</strong> (4 slots).`;
             }
+
+            try {
+                localStorage.setItem(LAST_TEMPLATE_KEY, JSON.stringify({
+                    type: selectedTemplate,
+                    customId: activeCustomTemplateId
+                }));
+            } catch {}
 
             if (!isCapturing) {
                 generatePhotoStrip();
@@ -2579,10 +3035,12 @@
             }
         }
 
-        // Flood-fill transparent photo slot detector (ignores outer transparent margins unless needed)
-        function findSlots(img) {
-            const w = 300;
-            const h = Math.round(300 * img.height / img.width);
+        // --- SMART SLOT DETECTOR: TRANSPARENT PNG + CANVA PLACEHOLDER FRAMES ---
+        function findTransparentSlots(img) {
+            const iw = img.naturalWidth || img.width;
+            const ih = img.naturalHeight || img.height;
+            const w = Math.min(480, iw);
+            const h = Math.max(1, Math.round(w * ih / iw));
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
@@ -2590,7 +3048,7 @@
             ctx.drawImage(img, 0, 0, w, h);
             const data = ctx.getImageData(0, 0, w, h).data;
             const seen = new Uint8Array(w * h);
-            const k = img.width / w;
+            const k = iw / w;
             const isTransparent = idx => data[idx * 4 + 3] < 128;
 
             const interiorSlots = [];
@@ -2629,12 +3087,12 @@
                     }
                 }
 
-                if (count > w * h * 0.015) {
+                if (count > w * h * 0.012) {
                     const box = {
-                        x: Math.max(0, (x0 - 1) * k),
-                        y: Math.max(0, (y0 - 1) * k),
-                        w: (x1 - x0 + 3) * k,
-                        h: (y1 - y0 + 3) * k
+                        x: Math.max(0, Math.round((x0 - 1) * k)),
+                        y: Math.max(0, Math.round((y0 - 1) * k)),
+                        w: Math.round((x1 - x0 + 3) * k),
+                        h: Math.round((y1 - y0 + 3) * k)
                     };
                     if (touchesEdge) edgeSlots.push(box);
                     else interiorSlots.push(box);
@@ -2643,6 +3101,426 @@
 
             const chosen = interiorSlots.length > 0 ? interiorSlots : edgeSlots;
             return chosen.sort((a, b) => Math.abs(a.y - b.y) > 20 * k ? a.y - b.y : a.x - b.x);
+        }
+
+        // Detects Canva's iconic sky-blue + white cloud + light/dark green rolling hills placeholder frames!
+        function findCanvaPlaceholderSlots(img) {
+            const iw = img.naturalWidth || img.width;
+            const ih = img.naturalHeight || img.height;
+            const w = Math.min(540, iw);
+            const h = Math.max(1, Math.round(w * ih / iw));
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h).data;
+            const total = w * h;
+            const k = iw / w;
+
+            // Classify each pixel: 1 = Canva sky blue, 2 = Canva light/dark green hills
+            const kind = new Uint8Array(total);
+            for (let p = 0; p < total; p++) {
+                const o = p * 4;
+                if (data[o + 3] < 200) continue;
+                const r = data[o], g = data[o + 1], b = data[o + 2];
+
+                // Canva placeholder sky (light icy/cyan blue)
+                if (b >= 210 && g >= 200 && r >= 145 && (b - r) >= 10 && (g - r) >= 3 && b >= g) {
+                    kind[p] = 1;
+                }
+                // Canva light yellow-green hill
+                else if (g >= 170 && r >= 130 && r <= 238 && b <= 195 && (g - b) >= 26 && (r - b) >= 12 && g >= r) {
+                    kind[p] = 2;
+                }
+                // Canva darker olive/grass green hill
+                else if (g >= 105 && g <= 220 && r >= 65 && r <= 190 && b <= 95 && (g - b) >= 60 && (g - r) >= 8) {
+                    kind[p] = 2;
+                }
+            }
+
+            const seen = new Uint8Array(total);
+            const slots = [];
+
+            for (let s = 0; s < total; s++) {
+                if (seen[s] || !kind[s]) continue;
+                let x0 = w, y0 = h, x1 = 0, y1 = 0;
+                let count = 0, skyCount = 0, greenCount = 0;
+                const stack = [s];
+                seen[s] = 1;
+
+                while (stack.length) {
+                    const p = stack.pop();
+                    const x = p % w;
+                    const y = (p / w) | 0;
+                    count++;
+                    if (kind[p] === 1) skyCount++;
+                    else greenCount++;
+
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                    if (y < y0) y0 = y;
+                    if (y > y1) y1 = y;
+
+                    const neighbors = [
+                        x > 0 ? p - 1 : -1,
+                        x < w - 1 ? p + 1 : -1,
+                        y > 0 ? p - w : -1,
+                        y < h - 1 ? p + w : -1
+                    ];
+                    for (let i = 0; i < 4; i++) {
+                        const q = neighbors[i];
+                        if (q >= 0 && !seen[q] && kind[q]) {
+                            seen[q] = 1;
+                            stack.push(q);
+                        }
+                    }
+                }
+
+                const bw = x1 - x0 + 1;
+                const bh = y1 - y0 + 1;
+                const fillRatio = count / Math.max(1, bw * bh);
+
+                // Must contain both Canva sky and Canva green hills, and have reasonable slot size & solidity
+                if (count > total * 0.01 && skyCount >= 20 && greenCount >= 15 && bw >= 22 && bh >= 22 && fillRatio > 0.42) {
+                    // Slight 1px bleed cleanly covers JPEG compression seams at the slot edges
+                    const pad = Math.max(1, Math.round(0.6 * k));
+                    const rx = Math.max(0, Math.round(x0 * k) - pad);
+                    const ry = Math.max(0, Math.round(y0 * k) - pad);
+                    const rw = Math.min(iw - rx, Math.round(bw * k) + pad * 2);
+                    const rh = Math.min(ih - ry, Math.round(bh * k) + pad * 2);
+                    slots.push({ x: rx, y: ry, w: rw, h: rh });
+                }
+            }
+
+            return slots.sort((a, b) => Math.abs(a.y - b.y) > 20 * k ? a.y - b.y : a.x - b.x);
+        }
+
+        function detectTemplateSlots(img) {
+            const transparentSlots = findTransparentSlots(img);
+            if (transparentSlots.length > 0) {
+                return { mode: 'overlay', slots: transparentSlots, source: 'transparent' };
+            }
+            const canvaSlots = findCanvaPlaceholderSlots(img);
+            if (canvaSlots.length > 0) {
+                return { mode: 'on-top', slots: canvaSlots, source: 'Canva' };
+            }
+            return { mode: 'on-top', slots: [], source: 'manual' };
+        }
+
+        function buildPresetSlots(w, h, preset) {
+            if (preset === 'story4') {
+                // Centered 4-shot film strip inside a 9:16 story canvas
+                const sw = Math.round(w * 0.37);
+                const sh = Math.round(h * 0.208);
+                const sx = Math.round((w - sw) / 2);
+                const gap = Math.round(h * 0.011);
+                const totalH = sh * 4 + gap * 3;
+                const startY = Math.round((h - totalH) / 2);
+                return [0, 1, 2, 3].map(i => ({ x: sx, y: startY + i * (sh + gap), w: sw, h: sh }));
+            }
+            if (preset === 'grid4') {
+                const mx = Math.round(w * 0.08);
+                const my = Math.round(h * 0.12);
+                const gap = Math.round(w * 0.04);
+                const sw = Math.round((w - mx * 2 - gap) / 2);
+                const sh = Math.round((h * 0.72 - gap) / 2);
+                return [
+                    { x: mx, y: my, w: sw, h: sh },
+                    { x: mx + sw + gap, y: my, w: sw, h: sh },
+                    { x: mx, y: my + sh + gap, w: sw, h: sh },
+                    { x: mx + sw + gap, y: my + sh + gap, w: sw, h: sh }
+                ];
+            }
+            // Default 'strip4'
+            const mx = Math.round(w * 0.08);
+            const topY = Math.round(h * 0.035);
+            const gap = Math.round(h * 0.018);
+            const sw = w - mx * 2;
+            const sh = Math.round((h * 0.84 - gap * 3) / 4);
+            return [0, 1, 2, 3].map(i => ({ x: mx, y: topY + i * (sh + gap), w: sw, h: sh }));
+        }
+
+        // --- VISUAL CUSTOM TEMPLATE SLOT EDITOR ---
+        function openSlotEditorForActive() {
+            const tpl = getActiveCustomTemplate();
+            if (tpl) openSlotEditor(tpl.id);
+        }
+
+        function openSlotEditor(templateId) {
+            const tpl = customTemplates.find(t => t.id === templateId);
+            if (!tpl) return;
+
+            slotEditorState = {
+                id: tpl.id,
+                img: tpl.img,
+                width: tpl.width,
+                height: tpl.height,
+                slots: tpl.slots.map(s => ({ ...s })),
+                selectedIndex: tpl.slots.length > 0 ? 0 : -1,
+                dragMode: null, // 'move' | 'tl' | 'tr' | 'bl' | 'br' | 'create'
+                dragStartX: 0,
+                dragStartY: 0,
+                origSlot: null
+            };
+
+            $('seTemplateName').value = tpl.name;
+            $('seRenderMode').value = tpl.mode || 'on-top';
+
+            const canvas = $('slotEditorCanvas');
+            canvas.width = tpl.width;
+            canvas.height = tpl.height;
+            renderSlotEditorCanvas();
+            $('slotEditorModal').showModal();
+        }
+
+        function updateSlotEditorSummary() {
+            if (!slotEditorState) return;
+            const count = slotEditorState.slots.length;
+            const sel = slotEditorState.selectedIndex;
+            $('btnSeDeleteSlot').disabled = sel < 0 || sel >= count;
+            $('seSlotSummary').innerHTML =
+                `<strong>${count} photo slot${count === 1 ? '' : 's'}</strong> configured.` +
+                (sel >= 0 ? ` Selected: <strong>Shot ${sel + 1}</strong>.` : '') +
+                ` Drag a box to move, pull white corner handles to resize, or drag empty space to draw a new slot.`;
+        }
+
+        function renderSlotEditorCanvas() {
+            if (!slotEditorState) return;
+            const canvas = $('slotEditorCanvas');
+            const ctx = canvas.getContext('2d');
+            const { img, width, height, slots, selectedIndex } = slotEditorState;
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const scaleUnit = Math.max(width, height) / 1000;
+            const handleR = Math.max(10, Math.round(13 * scaleUnit));
+
+            slots.forEach((s, idx) => {
+                const isSel = idx === selectedIndex;
+                ctx.save();
+                ctx.fillStyle = isSel ? 'rgba(46, 204, 113, 0.30)' : 'rgba(27, 58, 43, 0.24)';
+                ctx.fillRect(s.x, s.y, s.w, s.h);
+
+                ctx.strokeStyle = isSel ? '#2ECC71' : '#F6DC7B';
+                ctx.lineWidth = Math.max(3, Math.round(5 * scaleUnit));
+                ctx.strokeRect(s.x, s.y, s.w, s.h);
+
+                // Shot number badge
+                const fontSize = Math.max(22, Math.round(34 * scaleUnit));
+                ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'rgba(16, 26, 20, 0.78)';
+                const badgeW = fontSize * 4.2;
+                const badgeH = fontSize * 1.5;
+                ctx.fillRect(s.x + s.w / 2 - badgeW / 2, s.y + s.h / 2 - badgeH / 2, badgeW, badgeH);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(`SHOT ${idx + 1}`, s.x + s.w / 2, s.y + s.h / 2);
+
+                if (isSel) {
+                    const corners = [
+                        [s.x, s.y],
+                        [s.x + s.w, s.y],
+                        [s.x, s.y + s.h],
+                        [s.x + s.w, s.y + s.h]
+                    ];
+                    corners.forEach(([cx, cy]) => {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.strokeStyle = '#1B3A2B';
+                        ctx.lineWidth = Math.max(2, Math.round(3 * scaleUnit));
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, handleR, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                }
+                ctx.restore();
+            });
+
+            updateSlotEditorSummary();
+        }
+
+        function getEditorCoords(e) {
+            const canvas = $('slotEditorCanvas');
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function hitTestSlotEditor(px, py) {
+            const { slots, selectedIndex, width, height } = slotEditorState;
+            const tol = Math.max(18, Math.max(width, height) * 0.025);
+
+            // Check corner handles of currently selected slot first
+            if (selectedIndex >= 0 && slots[selectedIndex]) {
+                const s = slots[selectedIndex];
+                const corners = [
+                    ['tl', s.x, s.y],
+                    ['tr', s.x + s.w, s.y],
+                    ['bl', s.x, s.y + s.h],
+                    ['br', s.x + s.w, s.y + s.h]
+                ];
+                for (const [mode, cx, cy] of corners) {
+                    if (Math.hypot(px - cx, py - cy) <= tol) {
+                        return { index: selectedIndex, mode };
+                    }
+                }
+            }
+
+            // Check inside any slot (topmost first)
+            for (let i = slots.length - 1; i >= 0; i--) {
+                const s = slots[i];
+                if (px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h) {
+                    return { index: i, mode: 'move' };
+                }
+            }
+
+            return { index: -1, mode: 'create' };
+        }
+
+        (function initSlotEditorEvents() {
+            const canvas = $('slotEditorCanvas');
+            canvas.addEventListener('pointerdown', e => {
+                if (!slotEditorState) return;
+                e.preventDefault();
+                canvas.setPointerCapture(e.pointerId);
+                const pt = getEditorCoords(e);
+                const hit = hitTestSlotEditor(pt.x, pt.y);
+
+                slotEditorState.dragStartX = pt.x;
+                slotEditorState.dragStartY = pt.y;
+                slotEditorState.dragMode = hit.mode;
+
+                if (hit.mode === 'create') {
+                    const newSlot = { x: Math.round(pt.x), y: Math.round(pt.y), w: 10, h: 10 };
+                    slotEditorState.slots.push(newSlot);
+                    slotEditorState.selectedIndex = slotEditorState.slots.length - 1;
+                    slotEditorState.origSlot = { ...newSlot };
+                } else {
+                    slotEditorState.selectedIndex = hit.index;
+                    slotEditorState.origSlot = { ...slotEditorState.slots[hit.index] };
+                }
+                renderSlotEditorCanvas();
+            });
+
+            canvas.addEventListener('pointermove', e => {
+                if (!slotEditorState || !slotEditorState.dragMode) return;
+                const pt = getEditorCoords(e);
+                const dx = pt.x - slotEditorState.dragStartX;
+                const dy = pt.y - slotEditorState.dragStartY;
+                const s = slotEditorState.slots[slotEditorState.selectedIndex];
+                const o = slotEditorState.origSlot;
+                const { width, height, dragMode } = slotEditorState;
+                const minSize = Math.max(30, Math.round(Math.min(width, height) * 0.05));
+
+                if (dragMode === 'move') {
+                    s.x = clamp(Math.round(o.x + dx), 0, width - s.w);
+                    s.y = clamp(Math.round(o.y + dy), 0, height - s.h);
+                } else if (dragMode === 'create') {
+                    const x0 = clamp(Math.min(slotEditorState.dragStartX, pt.x), 0, width);
+                    const y0 = clamp(Math.min(slotEditorState.dragStartY, pt.y), 0, height);
+                    const x1 = clamp(Math.max(slotEditorState.dragStartX, pt.x), 0, width);
+                    const y1 = clamp(Math.max(slotEditorState.dragStartY, pt.y), 0, height);
+                    s.x = Math.round(x0);
+                    s.y = Math.round(y0);
+                    s.w = Math.max(10, Math.round(x1 - x0));
+                    s.h = Math.max(10, Math.round(y1 - y0));
+                } else {
+                    let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+                    if (dragMode.includes('l')) x0 = clamp(o.x + dx, 0, x1 - minSize);
+                    if (dragMode.includes('r')) x1 = clamp(o.x + o.w + dx, x0 + minSize, width);
+                    if (dragMode.includes('t')) y0 = clamp(o.y + dy, 0, y1 - minSize);
+                    if (dragMode.includes('b')) y1 = clamp(o.y + o.h + dy, y0 + minSize, height);
+                    s.x = Math.round(x0);
+                    s.y = Math.round(y0);
+                    s.w = Math.round(x1 - x0);
+                    s.h = Math.round(y1 - y0);
+                }
+                renderSlotEditorCanvas();
+            });
+
+            const endDrag = () => {
+                if (!slotEditorState || !slotEditorState.dragMode) return;
+                if (slotEditorState.dragMode === 'create') {
+                    const s = slotEditorState.slots[slotEditorState.selectedIndex];
+                    if (s && (s.w < 24 || s.h < 24)) {
+                        slotEditorState.slots.pop();
+                        slotEditorState.selectedIndex = slotEditorState.slots.length - 1;
+                    }
+                }
+                slotEditorState.dragMode = null;
+                slotEditorState.origSlot = null;
+                renderSlotEditorCanvas();
+            };
+            canvas.addEventListener('pointerup', endDrag);
+            canvas.addEventListener('pointercancel', endDrag);
+        })();
+
+        function slotEditorAutoDetect() {
+            if (!slotEditorState) return;
+            const res = detectTemplateSlots(slotEditorState.img);
+            if (res.slots.length > 0) {
+                slotEditorState.slots = res.slots;
+                slotEditorState.selectedIndex = 0;
+                $('seRenderMode').value = res.mode;
+                renderSlotEditorCanvas();
+                showToast(`Auto-detected ${res.slots.length} ${res.source} photo slot(s)!`);
+            } else {
+                showToast('No transparent or Canva placeholder frames found — use a layout preset or drag to draw slots.', 'info');
+            }
+        }
+
+        function slotEditorApplyPreset(preset) {
+            if (!slotEditorState) return;
+            slotEditorState.slots = buildPresetSlots(slotEditorState.width, slotEditorState.height, preset);
+            slotEditorState.selectedIndex = 0;
+            renderSlotEditorCanvas();
+        }
+
+        function slotEditorAddSlot() {
+            if (!slotEditorState) return;
+            const { width, height, slots } = slotEditorState;
+            const prev = slots[slots.length - 1];
+            const w = prev ? prev.w : Math.round(width * 0.4);
+            const h = prev ? prev.h : Math.round(height * 0.2);
+            const x = prev ? prev.x : Math.round((width - w) / 2);
+            const y = prev ? Math.min(height - h, prev.y + h + 16) : Math.round((height - h) / 2);
+            slots.push({ x, y, w, h });
+            slotEditorState.selectedIndex = slots.length - 1;
+            renderSlotEditorCanvas();
+        }
+
+        function slotEditorDeleteSelected() {
+            if (!slotEditorState) return;
+            const idx = slotEditorState.selectedIndex;
+            if (idx < 0 || idx >= slotEditorState.slots.length) return;
+            slotEditorState.slots.splice(idx, 1);
+            slotEditorState.selectedIndex = Math.min(idx, slotEditorState.slots.length - 1);
+            renderSlotEditorCanvas();
+        }
+
+        async function saveSlotEditorChanges() {
+            if (!slotEditorState) return;
+            const tpl = customTemplates.find(t => t.id === slotEditorState.id);
+            if (!tpl) return;
+
+            if (slotEditorState.slots.length === 0) {
+                showToast('Add at least 1 photo slot before saving.', 'error');
+                return;
+            }
+
+            tpl.name = $('seTemplateName').value.trim() || tpl.name;
+            tpl.mode = $('seRenderMode').value === 'overlay' ? 'overlay' : 'on-top';
+            tpl.slots = slotEditorState.slots.map(s => ({ ...s }));
+
+            await saveCustomTemplateRecord(tpl);
+            closeModal('slotEditorModal');
+            setTemplate('custom', tpl.id);
+            showToast(`Saved "${tpl.name}" permanently (${tpl.slots.length} slots)!`);
         }
 
         function drawSnowflake(ctx, cx, cy, r, color = 'rgba(255, 255, 255, 0.55)') {
@@ -2740,37 +3618,176 @@
             ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, x, y, w, h);
         }
 
+        // Seamless vintage floral white lace tile (120 x 214, outer scallops on left, film edge on right)
+        const MAROON_LACE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="214" viewBox="0 0 120 214">
+            <defs>
+                <clipPath id="laceArea">
+                    <path d="M120,0 L34,0 C12,12 8,36 18,54 C5,72 6,96 24,107 C6,118 5,142 18,160 C8,178 12,202 34,214 L120,214 Z"/>
+                </clipPath>
+                <pattern id="laceNet" width="12" height="12" patternUnits="userSpaceOnUse">
+                    <path d="M0,6 L6,0 L12,6 L6,12 Z" fill="none" stroke="rgba(255,248,242,0.34)" stroke-width="0.9"/>
+                    <circle cx="6" cy="6" r="0.8" fill="rgba(255,248,242,0.4)"/>
+                </pattern>
+            </defs>
+            <!-- Delicate tulle net base -->
+            <path d="M120,0 L34,0 C12,12 8,36 18,54 C5,72 6,96 24,107 C6,118 5,142 18,160 C8,178 12,202 34,214 L120,214 Z" fill="url(#laceNet)"/>
+            <g clip-path="url(#laceArea)" fill="none" stroke="#FBF5EE" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Scalloped embroidered border & inner arch -->
+                <path d="M36,0 C14,12 10,36 20,54 C8,72 8,96 26,107 C8,118 8,142 20,160 C10,178 14,202 36,214" stroke-width="2.4"/>
+                <path d="M44,0 C24,14 21,36 30,54 C19,70 20,94 36,107 C20,120 19,144 30,160 C21,178 24,200 44,214" stroke-width="1.4" stroke-dasharray="2.5 3.5"/>
+                <!-- Outer picot pearl beads -->
+                <g fill="#FBF5EE" stroke="none">
+                    <circle cx="24" cy="7" r="2.2"/><circle cx="16" cy="18" r="2.2"/><circle cx="12" cy="31" r="2.2"/><circle cx="14" cy="44" r="2.2"/>
+                    <circle cx="11" cy="62" r="2.2"/><circle cx="9" cy="76" r="2.2"/><circle cx="12" cy="90" r="2.2"/><circle cx="20" cy="101" r="2.2"/>
+                    <circle cx="20" cy="113" r="2.2"/><circle cx="12" cy="124" r="2.2"/><circle cx="9" cy="138" r="2.2"/><circle cx="11" cy="152" r="2.2"/>
+                    <circle cx="14" cy="170" r="2.2"/><circle cx="12" cy="183" r="2.2"/><circle cx="16" cy="196" r="2.2"/><circle cx="24" cy="207" r="2.2"/>
+                </g>
+                <!-- Seamless flowing vine stem -->
+                <path d="M98,0 C78,24 110,46 86,78 C68,100 108,118 88,144 C68,170 108,190 98,214" stroke-width="2.2"/>
+                <path d="M88,28 C64,14 48,18 36,34" stroke-width="1.8"/>
+                <path d="M86,78 C58,92 42,96 28,107" stroke-width="1.8"/>
+                <path d="M88,144 C62,130 44,126 32,118" stroke-width="1.8"/>
+                <path d="M92,188 C68,198 48,196 36,184" stroke-width="1.8"/>
+                <!-- Upper Grand Floral Medallion -->
+                <g transform="translate(64,54)">
+                    <g fill="rgba(251,245,238,0.18)" stroke="#FBF5EE" stroke-width="2">
+                        <ellipse cx="0" cy="-21" rx="9" ry="15"/>
+                        <ellipse cx="18" cy="-10" rx="9" ry="15" transform="rotate(60 18 -10)"/>
+                        <ellipse cx="18" cy="10" rx="9" ry="15" transform="rotate(120 18 10)"/>
+                        <ellipse cx="0" cy="21" rx="9" ry="15"/>
+                        <ellipse cx="-18" cy="10" rx="9" ry="15" transform="rotate(60 -18 10)"/>
+                        <ellipse cx="-18" cy="-10" rx="9" ry="15" transform="rotate(120 -18 -10)"/>
+                    </g>
+                    <g stroke="#FBF5EE" stroke-width="1.2">
+                        <line x1="0" y1="-10" x2="0" y2="-28"/>
+                        <line x1="9" y1="-5" x2="24" y2="-14"/>
+                        <line x1="9" y1="5" x2="24" y2="14"/>
+                        <line x1="0" y1="10" x2="0" y2="28"/>
+                        <line x1="-9" y1="5" x2="-24" y2="14"/>
+                        <line x1="-9" y1="-5" x2="-24" y2="-14"/>
+                    </g>
+                    <circle cx="0" cy="0" r="8.5" fill="rgba(62,29,30,0.75)" stroke="#FBF5EE" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="3.2" fill="#FBF5EE" stroke="none"/>
+                </g>
+                <!-- Middle Ornamental Rose & Leaf Spray -->
+                <g transform="translate(68,107)">
+                    <path d="M-24,0 C-14,-14 14,-14 24,0 C14,14 -14,14 -24,0 Z" fill="rgba(251,245,238,0.15)" stroke-width="1.8"/>
+                    <circle cx="0" cy="0" r="6" fill="rgba(62,29,30,0.65)" stroke-width="1.8"/>
+                    <circle cx="0" cy="0" r="2" fill="#FBF5EE" stroke="none"/>
+                    <path d="M22,-6 C32,-16 40,-14 44,-4 C34,2 28,0 22,-6 Z" fill="rgba(251,245,238,0.22)" stroke-width="1.6"/>
+                    <path d="M22,6 C32,16 40,14 44,4 C34,-2 28,0 22,6 Z" fill="rgba(251,245,238,0.22)" stroke-width="1.6"/>
+                </g>
+                <!-- Lower Grand Floral Medallion -->
+                <g transform="translate(64,160)">
+                    <g fill="rgba(251,245,238,0.18)" stroke="#FBF5EE" stroke-width="2">
+                        <ellipse cx="0" cy="-21" rx="8.5" ry="15"/>
+                        <ellipse cx="18" cy="-10" rx="8.5" ry="15" transform="rotate(60 18 -10)"/>
+                        <ellipse cx="18" cy="10" rx="8.5" ry="15" transform="rotate(120 18 10)"/>
+                        <ellipse cx="0" cy="21" rx="8.5" ry="15"/>
+                        <ellipse cx="-18" cy="10" rx="8.5" ry="15" transform="rotate(60 -18 10)"/>
+                        <ellipse cx="-18" cy="-10" rx="8.5" ry="15" transform="rotate(120 -18 -10)"/>
+                    </g>
+                    <circle cx="0" cy="0" r="8" fill="rgba(62,29,30,0.75)" stroke="#FBF5EE" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="3" fill="#FBF5EE" stroke="none"/>
+                </g>
+                <!-- Delicate Side Leaves & Embroidered Eyelets -->
+                <path d="M116,18 C102,12 94,20 102,30 C110,32 116,26 116,18 Z" fill="rgba(251,245,238,0.24)" stroke-width="1.5"/>
+                <path d="M116,84 C102,78 94,86 102,96 C110,98 116,92 116,84 Z" fill="rgba(251,245,238,0.24)" stroke-width="1.5"/>
+                <path d="M116,132 C102,126 94,134 102,144 C110,146 116,140 116,132 Z" fill="rgba(251,245,238,0.24)" stroke-width="1.5"/>
+                <path d="M116,192 C102,186 94,194 102,204 C110,206 116,200 116,192 Z" fill="rgba(251,245,238,0.24)" stroke-width="1.5"/>
+                <!-- Vertical satin stitch edge against film strip -->
+                <line x1="118.5" y1="0" x2="118.5" y2="214" stroke="#FBF5EE" stroke-width="2.5"/>
+                <line x1="113" y1="0" x2="113" y2="214" stroke="#FBF5EE" stroke-width="1.2" stroke-dasharray="3 4"/>
+            </g>
+        </svg>`;
+
+        let laceTileImg = null;
+        let laceTilePromise = null;
+
+        function ensureLaceTileLoaded() {
+            if (laceTileImg && laceTileImg.complete && laceTileImg.naturalWidth > 0) {
+                return Promise.resolve(laceTileImg);
+            }
+            if (laceTilePromise) return laceTilePromise;
+            laceTilePromise = new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    laceTileImg = img;
+                    resolve(img);
+                };
+                img.onerror = () => resolve(null);
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(MAROON_LACE_SVG);
+            });
+            return laceTilePromise;
+        }
+
         async function generatePhotoStrip() {
             await document.fonts.ready;
             const ctx = stripCanvas.getContext('2d');
             const hasPhotos = capturedPhotos.length > 0;
-            const isCustomSelected = selectedTemplate === 'custom' && customTemplateImg;
-            let slots = isCustomSelected ? findSlots(customTemplateImg) : [];
-            const useCustom = slots.length > 0;
-
-            if (isCustomSelected && !useCustom) {
-                templateInfo.textContent = 'No transparent photo slots found in PNG — showing Emerald & Gold fallback.';
-            }
-
-            stripCanvas.width = useCustom ? customTemplateImg.width : 600;
-            stripCanvas.height = useCustom ? customTemplateImg.height : 1800;
+            const activeCustom = selectedTemplate === 'custom' ? getActiveCustomTemplate() : null;
+            const useCustom = !!(activeCustom && activeCustom.img && activeCustom.slots && activeCustom.slots.length > 0);
 
             if (useCustom) {
-                ctx.fillStyle = '#FAF8F4';
-                ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
-                slots.forEach((s, i) => {
-                    if (hasPhotos) {
-                        const photoIdx = (slots.length === 8 ? Math.floor(i / 2) : i) % capturedPhotos.length;
-                        drawCover(ctx, capturedPhotos[photoIdx], s.x, s.y, s.w, s.h);
-                    } else {
-                        drawSlotPlaceholder(ctx, s.x, s.y, s.w, s.h, i % 4, false);
-                    }
-                });
-                ctx.drawImage(customTemplateImg, 0, 0);
+                const slots = activeCustom.slots;
+                stripCanvas.width = activeCustom.width;
+                stripCanvas.height = activeCustom.height;
+
+                if (activeCustom.mode === 'overlay') {
+                    // Transparent PNG mode: draw photos underneath, then overlay the PNG frame
+                    ctx.fillStyle = '#FAF8F4';
+                    ctx.fillRect(0, 0, stripCanvas.width, stripCanvas.height);
+                    slots.forEach((s, i) => {
+                        if (hasPhotos) {
+                            const photoIdx = (slots.length === 8 ? Math.floor(i / 2) : i) % capturedPhotos.length;
+                            drawCover(ctx, capturedPhotos[photoIdx], s.x, s.y, s.w, s.h);
+                        } else {
+                            drawSlotPlaceholder(ctx, s.x, s.y, s.w, s.h, i % 4, false);
+                        }
+                    });
+                    ctx.drawImage(activeCustom.img, 0, 0, stripCanvas.width, stripCanvas.height);
+                } else {
+                    // Canva / Opaque JPG-PNG mode: draw the template first, then place photos into detected slots
+                    ctx.drawImage(activeCustom.img, 0, 0, stripCanvas.width, stripCanvas.height);
+                    slots.forEach((s, i) => {
+                        if (hasPhotos) {
+                            const photoIdx = (slots.length === 8 ? Math.floor(i / 2) : i) % capturedPhotos.length;
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.rect(s.x, s.y, s.w, s.h);
+                            ctx.clip();
+                            drawCover(ctx, capturedPhotos[photoIdx], s.x, s.y, s.w, s.h);
+                            ctx.restore();
+                        } else {
+                            // Subtle frosted preview indicator showing the Canva slot is registered & ready
+                            ctx.save();
+                            ctx.fillStyle = 'rgba(250, 249, 246, 0.72)';
+                            ctx.fillRect(s.x, s.y, s.w, s.h);
+                            ctx.strokeStyle = 'rgba(27, 58, 43, 0.45)';
+                            ctx.lineWidth = Math.max(2, Math.round(stripCanvas.width * 0.003));
+                            ctx.setLineDash([12, 8]);
+                            ctx.strokeRect(s.x + 8, s.y + 8, s.w - 16, s.h - 16);
+                            ctx.setLineDash([]);
+                            ctx.fillStyle = '#1B3A2B';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            const fs = Math.max(20, Math.round(s.w * 0.08));
+                            ctx.font = `700 ${fs}px Cinzel, serif`;
+                            ctx.fillText(`SHOT ${(i % 4) + 1}`, s.x + s.w / 2, s.y + s.h / 2 - fs * 0.35);
+                            ctx.font = `600 ${Math.max(13, Math.round(fs * 0.48))}px "Plus Jakarta Sans", sans-serif`;
+                            ctx.fillText('Slot Ready ✓', s.x + s.w / 2, s.y + s.h / 2 + fs * 0.55);
+                            ctx.restore();
+                        }
+                    });
+                }
             } else {
-                const styleKey = selectedTemplate === 'custom' ? 'holly' : selectedTemplate;
+                const styleKey = selectedTemplate === 'custom' ? 'maroonlace' : selectedTemplate;
                 const caption = ($('captionInput').value.trim() || 'MERRY CHRISTMAS').toUpperCase();
                 const eventName = $('eventTitleInput').value.trim() || 'Holiday 2026';
+
+                stripCanvas.width = styleKey === 'maroonlace' ? 1080 : 600;
+                stripCanvas.height = styleKey === 'maroonlace' ? 1920 : 1800;
+
                 slots = [0, 1, 2, 3].map(i => ({ x: 46, y: 52 + i * 386, w: 508, h: 360 }));
 
                 const renderSlot = (s, i, darkPlaceholder) => {
@@ -2778,255 +3795,369 @@
                     else drawSlotPlaceholder(ctx, s.x, s.y, s.w, s.h, i, darkPlaceholder);
                 };
 
-                if (styleKey === 'winter') {
+                if (styleKey === 'maroonlace') {
+                    // --- MAROON, ROSE GOLD & WHITE LACE FILM STORY (1080 x 1920) ---
+                    const laceImg = await ensureLaceTileLoaded();
+
+                    // 1. Rich dark maroon background with subtle vignette
+                    const bg = ctx.createRadialGradient(540, 960, 140, 540, 960, 1180);
+                    bg.addColorStop(0, '#4C2526');
+                    bg.addColorStop(0.6, '#3D1D1E');
+                    bg.addColorStop(1, '#2D1314');
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, 1080, 1920);
+
+                    // 2. Fine horizontal textured maroon woodgrain / linen striations
+                    ctx.save();
+                    for (let y = 0; y < 1920; y += 3) {
+                        const wave = Math.sin(y * 0.045) * 0.5 + Math.cos(y * 0.13) * 0.5;
+                        ctx.fillStyle = wave > 0
+                            ? `rgba(255, 224, 218, ${(0.012 + wave * 0.012).toFixed(4)})`
+                            : `rgba(18, 5, 5, ${(0.06 + Math.abs(wave) * 0.05).toFixed(4)})`;
+                        ctx.fillRect(0, y, 1080, 2);
+                    }
+                    ctx.restore();
+
+                    // 3. Central Vintage Cream Film Strip & Flanking Mirrored Lace Trims
+                    const stripW = 456;
+                    const stripH = 1712;
+                    const stripX = Math.round((1080 - stripW) / 2); // 312
+                    const stripY = 104;
+                    const laceW = 114;
+
+                    if (laceImg) {
+                        const tileH = 214; // 8 exact repeats = 1712px
+                        ctx.save();
+                        ctx.shadowColor = 'rgba(18, 6, 6, 0.42)';
+                        ctx.shadowBlur = 10;
+                        ctx.shadowOffsetY = 3;
+
+                        // Left lace border
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.rect(stripX - laceW, stripY, laceW, stripH);
+                        ctx.clip();
+                        for (let y = stripY; y < stripY + stripH; y += tileH) {
+                            ctx.drawImage(laceImg, stripX - laceW, y, laceW, tileH);
+                        }
+                        ctx.restore();
+
+                        // Right mirrored lace border
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.rect(stripX + stripW, stripY, laceW, stripH);
+                        ctx.clip();
+                        ctx.translate(stripX + stripW + laceW, 0);
+                        ctx.scale(-1, 1);
+                        for (let y = stripY; y < stripY + stripH; y += tileH) {
+                            ctx.drawImage(laceImg, 0, y, laceW, tileH);
+                        }
+                        ctx.restore();
+                        ctx.restore();
+                    }
+
+                    // Cream film paper base
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(15, 5, 5, 0.35)';
+                    ctx.shadowBlur = 18;
+                    ctx.fillStyle = '#FBF8F1';
+                    ctx.fillRect(stripX, stripY, stripW, stripH);
+                    ctx.restore();
+
+                    // Subtle rose-gold hairline framing inside the film strip outer edges
+                    ctx.strokeStyle = 'rgba(214, 168, 152, 0.35)';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(stripX + 1, stripY + 1, stripW - 2, stripH - 2);
+
+                    // 4. Four Stacked Vintage Film Photo Slots
+                    const marginX = 28;
+                    const marginY = 22;
+                    const gapY = 20;
+                    const slotW = stripW - marginX * 2; // 400
+                    const slotH = Math.round((stripH - marginY * 2 - gapY * 3) / 4); // 402
+                    const filmSlots = [0, 1, 2, 3].map(i => ({
+                        x: stripX + marginX,
+                        y: stripY + marginY + i * (slotH + gapY),
+                        w: slotW,
+                        h: slotH
+                    }));
+
+                    const leftLabels = [
+                        ['→  13', '→  13 A'],
+                        ['→  14', '→  14 A'],
+                        ['→  13', '→  13 A'],
+                        ['→  14', '→  14 A']
+                    ];
+
+                    filmSlots.forEach((s, i) => {
+                        renderSlot(s, i, false);
+
+                        // Subtle recessed photo edge
+                        ctx.strokeStyle = 'rgba(61, 29, 30, 0.14)';
+                        ctx.lineWidth = 1.5;
+                        ctx.strokeRect(s.x, s.y, s.w, s.h);
+
+                        // Small dark semi-oval film edge notch on outer left margin
+                        ctx.fillStyle = '#3D1D1E';
+                        ctx.beginPath();
+                        ctx.arc(stripX, s.y + s.h * 0.5, 4.5, -Math.PI / 2, Math.PI / 2);
+                        ctx.fill();
+
+                        // Left margin frame numbers (rotated 90° clockwise, reading down)
+                        ctx.save();
+                        ctx.fillStyle = '#4B3232';
+                        ctx.font = '700 12.5px "Plus Jakarta Sans", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+
+                        ctx.save();
+                        ctx.translate(stripX + 14, s.y + 66);
+                        ctx.rotate(Math.PI / 2);
+                        ctx.fillText(leftLabels[i][0], 0, 0);
+                        ctx.restore();
+
+                        ctx.save();
+                        ctx.translate(stripX + 14, s.y + s.h - 66);
+                        ctx.rotate(Math.PI / 2);
+                        ctx.fillText(leftLabels[i][1], 0, 0);
+                        ctx.restore();
+
+                        // Right margin "FILM NEGATIVE" markings (rotated 90° counter-clockwise, reading up)
+                        ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+                        ctx.save();
+                        ctx.translate(stripX + stripW - 14, s.y + 92);
+                        ctx.rotate(-Math.PI / 2);
+                        ctx.fillText('FILM NEGATIVE', 0, 0);
+                        ctx.restore();
+
+                        if (i === 3) {
+                            ctx.save();
+                            ctx.translate(stripX + stripW - 14, s.y + s.h - 76);
+                            ctx.rotate(-Math.PI / 2);
+                            ctx.fillText('FILM NEGATIVE', 0, 0);
+                            ctx.restore();
+                        }
+                        ctx.restore();
+                    });
+
+                    // 5. Understated Rose-Gold Footer Branding in Bottom Maroon Margin
+                    ctx.save();
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'rgba(232, 188, 174, 0.78)';
+                    ctx.font = '600 20px Cinzel, serif';
+                    ctx.fillText(`${caption}   ✦   ${eventName.toUpperCase()}`, 540, 1868);
+                    ctx.restore();
+
+                } else if (styleKey === 'winter') {
                     // --- AURORA FROST ---
                     const bg = ctx.createLinearGradient(0, 0, 600, 1800);
-                    bg.addColorStop(0, '#071526');
-                    bg.addColorStop(0.35, '#123A52');
-                    bg.addColorStop(0.72, '#1B666B');
-                    bg.addColorStop(1, '#0A1E33');
+                    bg.addColorStop(0, '#09182E');
+                    bg.addColorStop(0.38, '#133C55');
+                    bg.addColorStop(0.72, '#1A5E63');
+                    bg.addColorStop(1, '#0A1A2F');
                     ctx.fillStyle = bg;
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    ctx.save();
-                    const rib1 = ctx.createLinearGradient(0, 120, 600, 760);
-                    rib1.addColorStop(0, 'rgba(92, 242, 200, 0.22)');
-                    rib1.addColorStop(0.5, 'rgba(105, 198, 255, 0.16)');
-                    rib1.addColorStop(1, 'rgba(155, 114, 242, 0.14)');
-                    ctx.fillStyle = rib1;
-                    ctx.beginPath();
-                    ctx.moveTo(0, 260);
-                    ctx.bezierCurveTo(180, 120, 420, 420, 600, 210);
-                    ctx.lineTo(600, 520);
-                    ctx.bezierCurveTo(380, 640, 200, 380, 0, 560);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.restore();
+                    // Aurora ribbon glows
+                    const glow1 = ctx.createRadialGradient(120, 320, 10, 120, 320, 420);
+                    glow1.addColorStop(0, 'rgba(77, 232, 212, 0.28)');
+                    glow1.addColorStop(1, 'rgba(77, 232, 212, 0)');
+                    ctx.fillStyle = glow1;
+                    ctx.fillRect(0, 0, 600, 1800);
 
-                    [[60, 28], [540, 32], [28, 860], [572, 1180], [95, 1660], [515, 1645], [540, 1755], [72, 1748]].forEach(([x, y], idx) => {
-                        drawSnowflake(ctx, x, y, idx > 3 ? 22 : 14, 'rgba(215, 247, 255, 0.45)');
-                    });
+                    const glow2 = ctx.createRadialGradient(500, 1260, 10, 500, 1260, 420);
+                    glow2.addColorStop(0, 'rgba(134, 180, 255, 0.24)');
+                    glow2.addColorStop(1, 'rgba(134, 180, 255, 0)');
+                    ctx.fillStyle = glow2;
+                    ctx.fillRect(0, 0, 600, 1800);
 
-                    ctx.strokeStyle = 'rgba(212, 245, 255, 0.55)';
-                    ctx.lineWidth = 4;
-                    ctx.strokeRect(18, 18, 564, 1764);
+                    // Frosted snowflakes in corners & margins
+                    drawSnowflake(ctx, 56, 36, 20, 'rgba(202, 245, 255, 0.5)');
+                    drawSnowflake(ctx, 548, 42, 22, 'rgba(202, 245, 255, 0.45)');
+                    drawSnowflake(ctx, 76, 1690, 28, 'rgba(170, 235, 255, 0.55)');
+                    drawSnowflake(ctx, 524, 1690, 28, 'rgba(170, 235, 255, 0.55)');
+                    drawSnowflake(ctx, 540, 1756, 15, 'rgba(255, 255, 255, 0.45)');
+                    drawSnowflake(ctx, 64, 1756, 15, 'rgba(255, 255, 255, 0.45)');
+
+                    ctx.strokeStyle = 'rgba(182, 238, 255, 0.48)';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(20, 20, 560, 1760);
 
                     slots.forEach((s, i) => {
                         ctx.save();
-                        ctx.shadowColor = 'rgba(105, 232, 255, 0.22)';
+                        ctx.shadowColor = 'rgba(6, 18, 34, 0.45)';
                         ctx.shadowBlur = 18;
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-                        ctx.fillRect(s.x - 6, s.y - 6, s.w + 12, s.h + 12);
+                        ctx.fillStyle = '#0B1E36';
+                        ctx.fillRect(s.x - 4, s.y - 4, s.w + 8, s.h + 8);
                         ctx.restore();
+
                         renderSlot(s, i, true);
-                        ctx.strokeStyle = 'rgba(235, 250, 255, 0.85)';
+                        ctx.strokeStyle = 'rgba(194, 244, 255, 0.78)';
                         ctx.lineWidth = 3;
                         ctx.strokeRect(s.x, s.y, s.w, s.h);
                     });
 
                     ctx.textAlign = 'center';
-                    ctx.fillStyle = '#E8FAFF';
+                    ctx.fillStyle = '#F2FBFF';
                     ctx.font = '600 38px Cinzel, serif';
-                    ctx.fillText(caption, 300, 1676);
-                    ctx.fillStyle = '#89E8E0';
-                    ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(`❄  ${eventName.toUpperCase()}  ❄`, 300, 1728);
+                    ctx.fillText(caption, 300, 1684);
+                    ctx.fillStyle = '#9CE7F5';
+                    ctx.font = '600 22px Cinzel, serif';
+                    ctx.fillText(`❄️  ${eventName}  ❄️`, 300, 1732);
 
                 } else if (styleKey === 'candycane') {
-                    // --- CANDY CANE VINTAGE ---
-                    ctx.fillStyle = '#FAF6EE';
+                    // --- CANDY CANE PEPPERMINT ---
+                    ctx.fillStyle = '#FFFDF9';
                     ctx.fillRect(0, 0, 600, 1800);
 
+                    // Diagonal peppermint border stripes
                     ctx.save();
                     ctx.beginPath();
                     ctx.rect(0, 0, 600, 1800);
-                    ctx.clip();
-                    ctx.strokeStyle = '#C41E2B';
-                    ctx.lineWidth = 22;
-                    for (let x = -1800; x < 2400; x += 58) {
+                    ctx.rect(26, 26, 548, 1748);
+                    ctx.clip('evenodd');
+                    ctx.fillStyle = '#C91D2B';
+                    for (let i = -1800; i < 2400; i += 44) {
                         ctx.beginPath();
-                        ctx.moveTo(x, 0);
-                        ctx.lineTo(x + 1800, 1800);
-                        ctx.stroke();
-                    }
-                    ctx.strokeStyle = '#2B7A4B';
-                    ctx.lineWidth = 4;
-                    for (let x = -1800 + 29; x < 2400; x += 58) {
-                        ctx.beginPath();
-                        ctx.moveTo(x, 0);
-                        ctx.lineTo(x + 1800, 1800);
-                        ctx.stroke();
+                        ctx.moveTo(i, 0);
+                        ctx.lineTo(i + 20, 0);
+                        ctx.lineTo(i + 1820, 1800);
+                        ctx.lineTo(i + 1800, 1800);
+                        ctx.closePath();
+                        ctx.fill();
                     }
                     ctx.restore();
 
-                    ctx.fillStyle = '#FFFDF7';
-                    ctx.fillRect(24, 24, 552, 1752);
-                    ctx.strokeStyle = '#D4AF37';
+                    ctx.strokeStyle = '#C91D2B';
                     ctx.lineWidth = 3;
-                    ctx.strokeRect(32, 32, 536, 1736);
+                    ctx.strokeRect(26, 26, 548, 1748);
+                    ctx.strokeStyle = '#1E5B3A';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(33, 33, 534, 1734);
 
                     slots.forEach((s, i) => {
-                        ctx.save();
-                        ctx.shadowColor = 'rgba(130, 20, 28, 0.12)';
-                        ctx.shadowBlur = 12;
-                        ctx.shadowOffsetY = 4;
-                        ctx.fillStyle = '#FFFFFF';
-                        ctx.fillRect(s.x - 4, s.y - 4, s.w + 8, s.h + 8);
-                        ctx.restore();
                         renderSlot(s, i, false);
-                        ctx.strokeStyle = '#C41E2B';
-                        ctx.lineWidth = 3;
+                        ctx.strokeStyle = '#C91D2B';
+                        ctx.lineWidth = 4;
                         ctx.strokeRect(s.x, s.y, s.w, s.h);
                     });
 
-                    ctx.fillStyle = '#B82A30';
-                    ctx.beginPath();
-                    ctx.moveTo(56, 1628);
-                    ctx.lineTo(544, 1628);
-                    ctx.lineTo(526, 1662);
-                    ctx.lineTo(544, 1696);
-                    ctx.lineTo(56, 1696);
-                    ctx.lineTo(74, 1662);
-                    ctx.closePath();
-                    ctx.fill();
-                    ctx.strokeStyle = '#F6DC7B';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-
                     ctx.textAlign = 'center';
-                    ctx.fillStyle = '#FFFDF7';
-                    ctx.font = '600 32px Cinzel, serif';
-                    ctx.fillText(caption, 300, 1673);
-
-                    ctx.fillStyle = '#1B3A2B';
-                    ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(`★  NORTH POLE EXPRESS • ${eventName.toUpperCase()}  ★`, 300, 1738);
+                    ctx.fillStyle = '#B81926';
+                    ctx.font = '700 38px Cinzel, serif';
+                    ctx.fillText(caption, 300, 1684);
+                    ctx.fillStyle = '#1E5B3A';
+                    ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(`🍬  ${eventName.toUpperCase()}  🍬`, 300, 1730);
 
                 } else if (styleKey === 'midnight') {
-                    // --- MIDNIGHT GOLD GALA ---
-                    const bg = ctx.createLinearGradient(0, 0, 0, 1800);
-                    bg.addColorStop(0, '#0C0E13');
-                    bg.addColorStop(0.5, '#171B24');
-                    bg.addColorStop(1, '#090B0F');
+                    // --- MIDNIGHT GALA ---
+                    const bg = ctx.createLinearGradient(0, 0, 600, 1800);
+                    bg.addColorStop(0, '#0D0E12');
+                    bg.addColorStop(0.5, '#171A21');
+                    bg.addColorStop(1, '#090A0E');
                     ctx.fillStyle = bg;
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    const orbs = [[82, 1660, 44, 0.14], [520, 1690, 56, 0.12], [540, 90, 36, 0.1], [64, 420, 28, 0.08], [300, 1720, 72, 0.09]];
-                    orbs.forEach(([x, y, r, a]) => {
-                        const rg = ctx.createRadialGradient(x, y, 2, x, y, r);
-                        rg.addColorStop(0, `rgba(246, 220, 123, ${a})`);
-                        rg.addColorStop(1, 'rgba(246, 220, 123, 0)');
-                        ctx.fillStyle = rg;
-                        ctx.beginPath();
-                        ctx.arc(x, y, r, 0, Math.PI * 2);
-                        ctx.fill();
+                    const champagne = ctx.createLinearGradient(0, 0, 600, 1800);
+                    champagne.addColorStop(0, '#FFF1BA');
+                    champagne.addColorStop(0.5, '#D4AF37');
+                    champagne.addColorStop(1, '#9E7818');
+
+                    // Subtle Art Deco starbursts
+                    [[72, 1660, 16], [528, 1660, 16], [116, 1735, 9], [484, 1735, 9], [300, 1614, 12]].forEach(([x, y, r]) => {
+                        drawStarburst(ctx, x, y, r, '#F2D57E');
                     });
 
-                    const goldGrad = ctx.createLinearGradient(0, 0, 600, 1800);
-                    goldGrad.addColorStop(0, '#FFF1B8');
-                    goldGrad.addColorStop(0.5, '#D4AF37');
-                    goldGrad.addColorStop(1, '#9E7818');
-
-                    ctx.strokeStyle = goldGrad;
+                    ctx.strokeStyle = champagne;
                     ctx.lineWidth = 4;
-                    ctx.strokeRect(18, 18, 564, 1764);
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(28, 28, 544, 1744);
+                    ctx.strokeRect(20, 20, 560, 1760);
+                    ctx.lineWidth = 1.2;
+                    ctx.strokeRect(30, 30, 540, 1740);
 
-                    drawStarburst(ctx, 74, 1678, 18, '#F6DC7B');
-                    drawStarburst(ctx, 526, 1678, 18, '#F6DC7B');
-                    drawStarburst(ctx, 108, 1732, 10, '#E6C469');
-                    drawStarburst(ctx, 492, 1732, 10, '#E6C469');
+                    drawCornerFiligree(ctx, 30, 30, 1, 1, '#E6C469');
+                    drawCornerFiligree(ctx, 570, 30, -1, 1, '#E6C469');
+                    drawCornerFiligree(ctx, 30, 1770, 1, -1, '#E6C469');
+                    drawCornerFiligree(ctx, 570, 1770, -1, -1, '#E6C469');
 
                     slots.forEach((s, i) => {
                         renderSlot(s, i, true);
-                        ctx.strokeStyle = goldGrad;
+                        ctx.strokeStyle = champagne;
                         ctx.lineWidth = 3;
                         ctx.strokeRect(s.x, s.y, s.w, s.h);
                     });
 
                     ctx.textAlign = 'center';
-                    ctx.fillStyle = goldGrad;
+                    ctx.fillStyle = '#F7E39C';
                     ctx.font = '600 38px Cinzel, serif';
-                    ctx.fillText(caption, 300, 1682);
-                    ctx.fillStyle = '#DCD6C8';
-                    ctx.font = '500 20px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(`✦   ${eventName.toUpperCase()}   ✦`, 300, 1732);
+                    ctx.fillText(caption, 300, 1684);
+                    ctx.fillStyle = '#C9B37E';
+                    ctx.font = '600 20px Cinzel, serif';
+                    ctx.fillText(`✦  ${eventName.toUpperCase()}  ✦`, 300, 1732);
 
                 } else if (styleKey === 'plaid') {
-                    // --- COZY POLAROID PLAID ---
-                    ctx.fillStyle = '#8F1922';
+                    // --- COZY TARTAN PLAID ---
+                    ctx.fillStyle = '#7E141C';
                     ctx.fillRect(0, 0, 600, 1800);
 
-                    ctx.fillStyle = 'rgba(20, 64, 41, 0.72)';
-                    for (let x = 30; x < 600; x += 120) ctx.fillRect(x, 0, 48, 1800);
-                    for (let y = 30; y < 1800; y += 120) ctx.fillRect(0, y, 600, 48);
+                    // Classic tartan weave
+                    ctx.save();
+                    for (let x = 0; x < 600; x += 80) {
+                        ctx.fillStyle = 'rgba(18, 66, 40, 0.58)';
+                        ctx.fillRect(x, 0, 34, 1800);
+                        ctx.fillStyle = 'rgba(12, 16, 14, 0.32)';
+                        ctx.fillRect(x + 34, 0, 8, 1800);
+                        ctx.fillStyle = 'rgba(230, 196, 105, 0.35)';
+                        ctx.fillRect(x + 15, 0, 4, 1800);
+                    }
+                    for (let y = 0; y < 1800; y += 80) {
+                        ctx.fillStyle = 'rgba(18, 66, 40, 0.52)';
+                        ctx.fillRect(0, y, 600, 34);
+                        ctx.fillStyle = 'rgba(12, 16, 14, 0.28)';
+                        ctx.fillRect(0, y + 34, 600, 8);
+                        ctx.fillStyle = 'rgba(230, 196, 105, 0.32)';
+                        ctx.fillRect(0, y + 15, 600, 4);
+                    }
+                    ctx.restore();
 
-                    ctx.fillStyle = 'rgba(12, 24, 18, 0.45)';
-                    for (let x = 96; x < 600; x += 120) ctx.fillRect(x, 0, 14, 1800);
-                    for (let y = 96; y < 1800; y += 120) ctx.fillRect(0, y, 600, 14);
+                    ctx.strokeStyle = '#F6E7C8';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(20, 20, 560, 1760);
 
-                    ctx.fillStyle = 'rgba(235, 198, 92, 0.65)';
-                    for (let x = 52; x < 600; x += 120) ctx.fillRect(x, 0, 4, 1800);
-                    for (let y = 52; y < 1800; y += 120) ctx.fillRect(0, y, 600, 4);
-
-                    const plaidSlots = [0, 1, 2, 3].map(i => ({ x: 64, y: 66 + i * 384, w: 472, h: 326 }));
-                    plaidSlots.forEach((s, i) => {
-                        ctx.save();
-                        const tilt = (i % 2 === 0 ? -0.012 : 0.012);
-                        ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
-                        ctx.rotate(tilt);
-                        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-                        ctx.shadowBlur = 18;
-                        ctx.shadowOffsetY = 8;
-                        ctx.fillStyle = '#FFFDF9';
-                        ctx.fillRect(-s.w / 2 - 14, -s.h / 2 - 14, s.w + 28, s.h + 44);
-                        ctx.restore();
-
-                        ctx.save();
-                        ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
-                        ctx.rotate(tilt);
-                        if (hasPhotos) drawCover(ctx, capturedPhotos[i % capturedPhotos.length], -s.w / 2, -s.h / 2, s.w, s.h);
-                        else drawSlotPlaceholder(ctx, -s.w / 2, -s.h / 2, s.w, s.h, i, false);
-
-                        ctx.fillStyle = 'rgba(235, 200, 102, 0.78)';
-                        ctx.fillRect(-46, -s.h / 2 - 24, 92, 20);
-                        ctx.restore();
+                    slots.forEach((s, i) => {
+                        ctx.fillStyle = '#FAF6EE';
+                        ctx.fillRect(s.x - 7, s.y - 7, s.w + 14, s.h + 14);
+                        renderSlot(s, i, false);
                     });
 
-                    ctx.save();
-                    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-                    ctx.shadowBlur = 14;
-                    ctx.fillStyle = '#FFFDF7';
-                    ctx.fillRect(46, 1618, 508, 134);
-                    ctx.restore();
-                    ctx.strokeStyle = '#D4AF37';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(54, 1626, 492, 118);
+                    // Warm cream footer plaque
+                    ctx.fillStyle = '#FAF6EE';
+                    ctx.fillRect(46, 1624, 508, 128);
+                    ctx.strokeStyle = '#B82A30';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(54, 1632, 492, 112);
 
                     ctx.textAlign = 'center';
-                    ctx.fillStyle = '#8F1922';
-                    ctx.font = '600 36px Cinzel, serif';
-                    ctx.fillText(caption, 300, 1678);
-                    ctx.fillStyle = '#1B3A2B';
-                    ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(`🎄  ${eventName}  🎄`, 300, 1720);
+                    ctx.fillStyle = '#7E141C';
+                    ctx.font = '700 34px Cinzel, serif';
+                    ctx.fillText(caption, 300, 1682);
+                    ctx.fillStyle = '#1B4D32';
+                    ctx.font = '600 19px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(`★  ${eventName.toUpperCase()}  ★`, 300, 1720);
 
                 } else if (styleKey === 'white') {
                     // --- EDITORIAL WHITE ---
                     ctx.fillStyle = '#FAF8F4';
                     ctx.fillRect(0, 0, 600, 1800);
-                    ctx.strokeStyle = '#1B241F';
+
+                    ctx.strokeStyle = '#DDD7CC';
                     ctx.lineWidth = 2;
-                    ctx.strokeRect(20, 20, 560, 1760);
-                    drawCornerFiligree(ctx, 28, 28, 0.75, 0.75, '#D4AF37');
-                    drawCornerFiligree(ctx, 572, 28, -0.75, 0.75, '#D4AF37');
-                    drawCornerFiligree(ctx, 28, 1772, 0.75, -0.75, '#D4AF37');
-                    drawCornerFiligree(ctx, 572, 1772, -0.75, -0.75, '#D4AF37');
+                    ctx.strokeRect(22, 22, 556, 1756);
 
                     slots.forEach((s, i) => {
                         renderSlot(s, i, false);
-                        ctx.strokeStyle = '#E0DCD2';
+                        ctx.strokeStyle = '#E6E1D8';
                         ctx.lineWidth = 2;
                         ctx.strokeRect(s.x, s.y, s.w, s.h);
                     });
@@ -3034,8 +4165,8 @@
                     ctx.strokeStyle = '#D4AF37';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
-                    ctx.moveTo(180, 1624);
-                    ctx.lineTo(420, 1624);
+                    ctx.moveTo(220, 1626);
+                    ctx.lineTo(380, 1626);
                     ctx.stroke();
 
                     ctx.textAlign = 'center';
@@ -3112,7 +4243,10 @@
                 }
             }
 
-            $('stripWrapper').style.aspectRatio = `${stripCanvas.width} / ${stripCanvas.height}`;
+            const aspect = stripCanvas.width / stripCanvas.height;
+            const wrapper = $('stripWrapper');
+            wrapper.style.aspectRatio = `${stripCanvas.width} / ${stripCanvas.height}`;
+            wrapper.style.maxWidth = aspect > 0.45 ? '235px' : '185px';
             stripCanvas.style.display = 'block';
             stripPlaceholder.style.display = 'none';
 
@@ -4143,12 +5277,31 @@
         /* =========================================================
            INITIALIZATION
         ========================================================= */
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             initPropAssets();
+            ensureLaceTileLoaded();
             loadGallery();
+            await loadSavedCustomTemplates();
+
+            // Restore last selected template (including permanently saved Canva templates)
+            let restored = false;
+            try {
+                const raw = localStorage.getItem(LAST_TEMPLATE_KEY);
+                if (raw) {
+                    const savedChoice = JSON.parse(raw);
+                    if (savedChoice.type === 'custom' && savedChoice.customId && customTemplates.some(t => t.id === savedChoice.customId)) {
+                        setTemplate('custom', savedChoice.customId);
+                        restored = true;
+                    } else if (savedChoice.type && savedChoice.type !== 'custom') {
+                        setTemplate(savedChoice.type);
+                        restored = true;
+                    }
+                }
+            } catch {}
+
             setMirror(true);
             syncArCanvasSize();
-            generatePhotoStrip();
+            if (!restored) generatePhotoStrip();
             window.addEventListener('resize', syncArCanvasSize);
             startCamera(selectedDeviceId, { isAutoStart: true });
         });
